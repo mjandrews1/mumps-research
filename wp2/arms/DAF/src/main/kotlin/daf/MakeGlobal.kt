@@ -85,5 +85,8 @@ fun makeGlobalD(flgIn: Int, gblnme: String, key: String, vararg rest: Any): MpsG
         srefD = sb.toString()
     }
 
-    return MpsGlobalNode(refBuild) // return *this;
+    // (R2 tranche 2): myname passes through - the vendor MakeGlobal
+    // leaves the receiver's myname (the bare name) unchanged while
+    // ref takes the buf build; the node ctor keeps the two fields.
+    return MpsGlobalNode(refBuild, gblnme) // return *this;
 }

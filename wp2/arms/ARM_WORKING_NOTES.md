@@ -12288,3 +12288,61 @@ R2 progress: 4 of 15 rows (32, 30, 31, 25). Remaining 11:
 39 interp-lock (97), 40 btree.h (215), 63 global::Extract, 65
 interp-parse.cpp::patrn (71), 69 compiler-sys1.c::patrn (127).
 
+R2 tranche 2 (C-020 erratum render-close, DAF no-render part 1):
+the two callable function rows released, gate-clean (whole-arm
+kotlinc, 0 errors) and smoke-verified server-side before
+mirroring.
+
+MEMBER PROMOTIONS (GlobalNodeStub.kt, the min/max/avg
+member-binding precedent): the backing roster units of the
+global-class member family have all landed, so the raised
+member stubs bind real bodies - the vendor operator() family
+(libmpscpp.cpp:2739-2810, out of corpus) is exactly
+MakeGlobal(0,myname,"a,b,..",subs...) per arity, so the
+string-arg invokes (arities 1-10) fold onto the released
+makeGlobalD (row 199); order(dir) binds the globalOrderD service
+(cOrderD over MglobalDaf); dataInt() renders the vendor int
+Data() member (:3669) over the released sysfuncGlobalDataD kernel
+(row 204) with the atol tail; data() keeps the Centroid Boolean
+shape as dataInt()!=0. The node ctor gains the myname field
+(defaulting to ref, the unit-14 conflation for bare nodes) and
+makeGlobalD passes gblnme through - the vendor keeps myname (the
+bare name) distinct from ref. The no-arg invoke() STAYS RAISED:
+the vendor passes an EMPTY vararg list against a 2-count key -
+undefined behavior; the raise is the honest fold.
+
+Rows released:
+- Row 63 GlobalExtract.kt: libmpscpp.cpp::global::Extract (17
+  LOC, vendor :7546): the retrieve (GLOBAL_NOT_FOUND throw on
+  the miss, the MpsSqrt precedent), Mltoa on the two range ints,
+  the slice through the released extractD (unit 168 - the
+  free-function service; the C-018 name-matcher had wrongly
+  credited THIS row to Extract.kt, the demotion this render
+  closes). Member binding: node.extract(st,ln).
+- Row 35 GlobalTreePrint.kt:
+  libmpscpp.cpp::global::TreePrint (116 LOC, vendor :1831): the
+  ten-level Order/Data dumper, fully verbatim nesting a0..a9.
+  Vendor quirks kept: the a8 Order call OMITS a1 (a DIFFERENT
+  subtree is walked than the eq/Data lines that follow); the a8/
+  a9 levels print the subscript with endl BEFORE reading Data;
+  the a6/a7 levels carry a second redundant Data()<2 probe; the
+  degenerate indent for-loops reuse the i parameter (overwritten
+  by the Data read right after); level 0 prints no indent. The
+  eq-value retrieval folds onto a private RETRIEVE helper (the
+  mstring::Assign(global) shape; the miss throw kept though
+  unreachable under the i==1||i==11 gate). Member binding:
+  node.treePrint(i,c).
+
+Smoke: the invoke lattice verified (ref coding A<1>x<1> /
+A<1>x<1>y<1>, the 10-sub key list, myname propagation, the
+empty-sub Order seed A<1><1>); order/dataInt/extract/treePrint
+walk to the sqlite backend and terminate with the environmental
+100 Software Error (the unbooted-backend termination of the T5
+globalMinD precedent - environment, not the render).
+
+R2 progress: 6 of 15 rows (32, 30, 31, 25, 63, 35). Remaining
+9: 4 numSetup.h (212), 8 interp-sysfunc (111), 14 interp-interp
+(67), 21 mumps.cpp (58), 38 arith.h (47), 39 interp-lock (97),
+40 btree.h (215), 65 interp-parse.cpp::patrn (71), 69
+compiler-sys1.c::patrn (127).
+
