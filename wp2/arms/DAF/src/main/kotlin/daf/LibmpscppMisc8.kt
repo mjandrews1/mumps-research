@@ -400,6 +400,28 @@ fun scoreCharD(a: Char, b: Char): Int {
     return DafSwScore.MISMATCH
 }
 
+// int sw(char *s, char *t, ...) { GAP=gap; MISMATCH=mismatch;
+// MATCH=match; ... } - the vendor :8157 tuning assignments of the
+// released swD seat (SmithWaterman.kt, roster row 34; the raised
+// stub was the ledgered assigner). The private carrier stays
+// private: this scoreCharD-adjacent internal assigner is the swD
+// fold's WRITE port (the row 6/22 file-scope singleton family).
+internal fun swSetScoresD(gap: Int, mismatch: Int, match: Int) {
+    DafSwScore.GAP = gap
+    DafSwScore.MISMATCH = mismatch
+    DafSwScore.MATCH = match
+}
+
+// the READ ports of the same carrier: the sw body tests the tuning
+// ints DIRECTLY in its S_RESULT scoring loop and its alignment
+// display loop (NOT via Score(): the vendor loop order is
+// equal->MATCH first, so a '-'/'-' pair scores MATCH there while
+// scoreCharD would answer GAP - the ordering differs, so swD needs
+// the raw values, row 6/22 fold).
+internal fun swGapD(): Int = DafSwScore.GAP
+internal fun swMatchD(): Int = DafSwScore.MATCH
+internal fun swMismatchD(): Int = DafSwScore.MISMATCH
+
 // ---------------------------------------------------------------------
 // (m) mstring ctor family: the String-data carrier is the
 // established row-101 fold; LEDGER rows only (the commented

@@ -12166,3 +12166,84 @@ vendor re-derivation from compiler-sys1.c:743-797.
 R1 standing count after this tranche lands: 29 of 32 rows released.
 Remaining: rows 17 (gotamatchD), 34 (swD), 36 (inoutDaf).
 
+R1 tranche 7 (C-020 erratum render-close): the final three
+stub-completion rows released, all gate-clean (whole-arm kotlinc,
+0 errors) and smoke-verified server-side before mirroring. THIS
+TRANCHE CLOSES R1: 32 of 32 rows released.
+
+Rows released:
+- Row 34 swD (SmithWaterman.kt, vendor libmpscpp.cpp::sw at
+  :8153, 148 LOC): the Smith-Waterman core. The GAP/MISMATCH/MATCH
+  tuning assignments go through the new scoreCharD-adjacent
+  internal write port swSetScoresD (the private DafSwScore carrier
+  stays private, LibmpscppMisc8.kt) plus the swGapD/swMatchD/
+  swMismatchD read ports: the vendor S_RESULT scoring loop and the
+  alignment display loop test the tuning ints DIRECTLY, and their
+  equal-first ordering differs from scoreCharD's dash-first when
+  both chars are '-' (gap-vs-gap pairs score MATCH in the vendor
+  loops) - so swD reads the raw values, not Score. Cost (roster
+  row 83, scheduled R3) renders here as the private same-file
+  costSwD fold so the released body can call it verbatim; the R3
+  seat may promote it (carrier-twin precedent). Quirks kept: Size
+  and sx assigned-never-read (comment-only); the ShowAlign banner
+  is dead behind the constant-false `ShowAlign && 0` guard
+  (comment-only); the ShowMatrix EMPTY_CELL arm prints THREE spaces
+  against the five-wide percent-5d of filled cells (vendor column
+  misalignment, kept verbatim); imax/jmax C-uninitialized until the
+  top-cell find (Kotlin zero-init, the top==0 return guards);
+  malloc-NULL raise(SIGSEGV) arms comment-only per the row 46
+  divergence discipline; the inner `int max` local shadows the
+  match parameter (renamed maxL); free() folds comment-only;
+  fprintf/cout map to System.out per the Interpret.kt Write fold.
+- Row 17 gotamatchD (BmgSearch.kt, vendor interp-bmgsubs.c::gotamatch
+  at :347): the line-report relay. The roster signature keeps the
+  offset pair, so the vendor char* s line source reads through a
+  new DafBmgState.lineBuf carrier (row 59 companion; bmgSearchD
+  stores its buffer at entry). Quirks kept: the do-while copies the
+  line INCLUDING the terminating NL into the result (the action
+  payload carries the trailing newline); the action==NULL arm
+  serves C-only callers (comment-only fold, the roster action type
+  is non-null); nsuccess counts EVERY relay call, not just
+  confirmed hits. The result rides the IntArray code-point carrier.
+- Row 36 inoutDaf (WriteCode.kt, vendor compiler-sys1.c::inout at
+  :292): the compiler-side io relay, four cmnd arms emitting
+  generated-C through Out. Quirks kept: case 3 RETURNS after the
+  _Column emit and the following ten-fprintf atoi compare-and-pad
+  ladder is DEAD vendor code (comment-only fold); col is only read
+  by case 3 and at every vendor cmnd==3 call site col IS the same
+  string as text, so the case-3 fold passes text to the
+  extract2Daf roster-b1 relay (STILL RAISED - cases 3 and 4 raise
+  at the relay exactly as the KillCode/ExpandQS/CompilerIfCode
+  sibling seats disclose); the IntCellD col carrier stays,
+  dead-in-body like the prnt ss parameter. Cases 1/2 emit
+  byte-verified (real tabs; generated-C backslash-f/backslash-n
+  escapes).
+
+Also updated: the WriteCode.kt and ReadCode.kt seat-list headers
+(inoutDaf RAISED -> RELEASED notes).
+
+AUDIT FLAG for C-021 (found this tranche): audit row 18
+(compiler-parse.c::Extract2, marked rendered on both arms with
+evidence Extract2a.kt:extract2aD) looks like a further name-adjacent
+false-clear: the vendor Extract2 (compiler-parse.c:2082, 25 LOC)
+is DISTINCT from Extract2a (:2115, 21 LOC) - Extract2 emits the
+SYMGET/VariableNotFound1 if-pair and the Mglobal if-pair and
+returns tmp2, while extract2aD renders only the a-sibling ternary
+emit. The extract2Daf seat remains a RAISED roster-b1 relay called
+by KillCode/ExpandQS/CompilerIfCode/MyFunc/CompilerExpandName and
+now inoutDaf. The C-021 claim-based re-audit should re-verify row
+18 against the claim id.
+
+Smoke results: gotamatch payload one-NL, cursor past the newline,
+null verdict -> null, nsuccess 1/2/3; swD matrix display with the
+column headers, the shifted alignment trace (sResult=CCTTGG,
+score 6), the score-only path (score 8), the ShowAlign 60-column
+display with m1x/m2x column numbers and the colon match row, and
+the no-match 0; inout cases 1/2 byte-verified, cases 3/4 raised at
+the extract2 relay as disclosed.
+
+R1 CLOSED: 32 of 32 rows released (T1 23/55/84/90; T2 26/77/16/6;
+T3 5/9/10/11/12; T4 43/47/50; T5 42/49/51/86/89/201; T6
+3/7/13/22/27/28/37; T7 17/34/36). Next per the close plan: R2 (DAF
+no-render part 1, rows 4/8/14/21/25/30/31/32/35/38/39/40/63/65/69).
+

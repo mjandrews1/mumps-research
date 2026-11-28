@@ -17,7 +17,7 @@ package daf
 // the vendor fields delta0/cmap/str/linetemp/pattern/patlen/nsuccess
 // one-for-one; the table SETUP (bmg_setup) is a same-TU non-corpus
 // function - named-owner stub bmgSetupD below, sibling of the
-// gotamatch b1 stub), row 8 hit-adapt (register char *k/*s/*strend
+// RELEASED gotamatchD row-17 seat below), row 8 hit-adapt (register char *k/*s/*strend
 // pointer arithmetic folds onto Int indices into the buffer
 // CharArray; all derefs ride the at() NUL-guard seat of row 81:
 // int-array reads past the end yield the NUL char - the vendor's
@@ -58,6 +58,13 @@ object DafBmgState {
     val pattern = CharArray(PATSIZE_D)     // char bmg_pattern[PATSIZE]
     var patlen = 0                  // int bmg_patlen
     var nsuccess = 0                // int bmg_nsuccess
+    // DAF fold carrier (row 59 companion): the vendor gotamatch
+    // reads the matched line through its char *s (a pointer into
+    // the CALLER's buffer - a param of bmg_search, file-scope str
+    // of the bmg_fsearch kin); the roster signature keeps the
+    // offset pair, so the same-TU relay reads the buffer through
+    // this seat: bmgSearchD stores its buffer at entry.
+    var lineBuf: CharArray? = null
     var bmgFound = 0                // int bmg_found (same-TU global kin)
 }
 
@@ -68,12 +75,67 @@ fun bmgSetupD(pat: String, foldCase: Int): Unit =
     throw NotImplementedError(
         "bmg_setup: out-of-scope owner (interp-bmgsubs.c bmg_setup; not a corpus unit)")
 
-// char *gotamatch(char *at, int offset, int (*action)()) - roster
-// unit interp-bmgsubs.c::gotamatch (b1 cell; outside the DAF batch
-// assignment); nullable return carries the C NULL of the -1 relay.
-fun gotamatchD(kOff: Int, offset: Int, action: (IntArray) -> Int): Int? =
-    throw NotImplementedError(
-        "gotamatch: out-of-scope owner (interp-bmgsubs.c::gotamatch, roster b1)")
+// char *gotamatch(char *at, int offset, int (*action)()) - R1
+// stub-completion (2026-11-28, tranche 7, roster row 17):
+// interp-bmgsubs.c::gotamatch (vendor :347): the line-report relay
+// of the search: counts the hit, copies the matched line INCLUDING
+// its terminating NL into the static result buffer, hands it to
+// the action callback with the match offset, and returns the
+// cursor past the newline (the C `s` of the exit) on a truthy
+// action verdict, NULL otherwise.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log row 59
+// hit-reuse (the int (*action)() function pointer folds onto the
+// Kotlin (IntArray) -> Int type of the roster seat; the char*
+// result rides the IntArray code-point carrier of the row-111
+// unsigned-char family; the returned char *s / NULL pair folds
+// onto Int? - the bmgSearchD call site already reads it), rows
+// 6/22 hit-adapt (the char *s line source reads through the
+// DafBmgState.lineBuf carrier the search caller stores - the
+// vendor pointer has no parameter seat in the roster signature),
+// row 56 hit-adapt (static char result[BUFSIZE] folds onto the
+// StringBuilder staging with no fixed bound - the two-KB-free
+// staging never overflowed vendor-side; the prnt tmp[16]
+// precedent).
+// Vendor quirks kept: (1) the do-while copies the line INCLUDING
+// the NL byte and the action receives it (a trailing newline in
+// the callback payload - verbatim); (2) the action==NULL arm
+// (printf("%s", result); return s;) serves C-only callers - the
+// roster action type is non-null, so the arm renders comment-only
+// (the documented-divergence discipline); (3) nsuccess counts
+// EVERY relay call, not just action-confirmed hits - verbatim.
+// Dafny: EXEMPT (buffer relay over the caller carrier; journal
+// row).
+
+fun gotamatchD(kOff: Int, offset: Int, action: (IntArray) -> Int): Int? {
+
+    val buf = DafBmgState.lineBuf!! // char *s (the carrier fold)
+
+    DafBmgState.nsuccess++ // nsuccess++
+
+    // static char result[BUFSIZE]; register char *r = result;
+    val r = StringBuilder()
+
+    // do { *r++ = *s; } while (*s++ != NL);  *r = 0;
+    var s = kOff
+    while (true) {
+        r.append(buf[s]) // *r++ = *s;
+        val wasNL = buf[s] == LINEFEED_D
+        s++ // *s++
+        if (wasNL) break
+    }
+
+    // *r = 0; (the StringBuilder carries the bound)
+    val result = r.toString()
+
+    // if (action == NULL) { printf("%s", result); return(s); }
+    // - the C-only arm folds comment-only (the roster action type
+    // is non-null; no DAF caller passes null)
+
+    // else if (action(result, pos)) return(s); else return(NULL);
+    val rc = action(result.map { it.code }.toIntArray())
+
+    return if (rc != 0) s else null
+}
 
 fun bmgSearchD(buffer: CharArray, buflen: Int, action: (IntArray) -> Int): Int {
 
@@ -87,6 +149,7 @@ fun bmgSearchD(buffer: CharArray, buflen: Int, action: (IntArray) -> Int): Int {
     val lastByte: Char = buffer[buflen - 1] // char last_byte
 
     DafBmgState.nsuccess = 0 // nsuccess = 0
+    DafBmgState.lineBuf = buffer // the gotamatch char* s carrier fold
 
     // make sure that buffer ends with NL
     if (lastByte != LINEFEED_D)

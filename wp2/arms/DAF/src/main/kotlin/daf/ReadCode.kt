@@ -20,9 +20,8 @@ package daf
 // lock_code of the b4 batch), row 30/91 (the &pd1[sdlim] arguments
 // ride the cstringAt text fold; the strcpy back-fills onto the
 // carrier write helper below).
-// Seats: inoutDaf (the unit-180 raised named stub... re-used owner
-// note: raised at the WriteCode.kt render, compiler-sys1.c::inout
-// at 292, roster b2 cell), parseDaf (the b9 stub), setCodeDaf (the
+// Seats: inoutDaf (R1 stub-completion roster row 36: RELEASED at
+// the WriteCode.kt render, compiler-sys1.c::inout at 292), parseDaf (the b9 stub), setCodeDaf (the
 // unit-108 real body; SET and SET_STORE entries),
 // CMD_READ_D ('r', compiler-macros.h:100), the global lattice
 // constants PARSE_ERROR_D/ARG_LIST_ERROR_D/NO_GLOBAL_PERMITTED_D/

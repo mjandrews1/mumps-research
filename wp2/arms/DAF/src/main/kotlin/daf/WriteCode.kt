@@ -29,10 +29,10 @@ package daf
 // Seats: atTest (the unit-108 render; the &pd1Last out-param is
 // the ledgered value fold of the SetCode call), parseDaf (the b9
 // stub), linepadDaf (the ForCode seat), atCopyDaf (the
-// DafInterpStubsT3 stub), inoutDaf (RAISED below: owner
-// compiler-sys1.c::inout at 292, the 3-arg compiler-side shape
-// (text, cmnd, col) - roster batch-2 cell; the interp-parse.cpp
-// 4-arg sibling rides its own b10 cell).
+// DafInterpStubsT3 stub), inoutDaf (RELEASED below: R1
+// stub-completion roster row 36, owner compiler-sys1.c::inout at
+// 292, the 3-arg compiler-side shape (text, cmnd, col) - the
+// interp-parse.cpp 4-arg sibling rides its own b10 cell).
 // VENDOR QUIRKS kept: (1) the atTest abort probe checks at_flg
 // == -1 HERE while set_code checks == 99 - both are atTest return
 // arms; kept verbatim per unit; (2) the * arm's atoi/putchar
@@ -46,15 +46,90 @@ package daf
 // would walk off the carrier - unreachable per the parse seat).
 // Dafny: EXEMPT (emitter over the stub seats; journal row).
 
-// void inout(text, cmnd, col) - compiler-sys1.c:292 - the
-// compiler-side io relay (3 args; the col write-back rides the
-// IntCellD carrier; the col = "" literal call of read_code passes
-// a discarded cell). RAISED named-owner stub (roster batch-2
-// cell; the interp-parse.cpp::inout 4-arg sibling has its b10
-// cell).
-fun inoutDaf(text: String, cmnd: Int, col: IntCellD): Unit =
-    throw NotImplementedError(
-        "inout: out-of-scope owner (compiler-sys1.c::inout at 292, roster b2; the interp-parse.cpp::inout sibling, roster b10)")
+// void inout(text, cmnd, col) - R1 stub-completion (2026-11-28,
+// tranche 7, roster row 36): compiler-sys1.c::inout (vendor :292):
+// the compiler-side io relay: the four cmnd arms each emit their
+// generated-C line(s) through Out and return. Case 1 new page
+// (the \f fprintf plus the hor/ver reset), case 2 skip line, case
+// 3 tab (the _Column call with the Extract2 expansion of the
+// column expression), case 4 text print (the "%s" fprintf whose
+// width feeds hor).
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 2/26
+// hit-reuse (every fprintf(Out,...) -> DafCompilerState.emit with
+// the emitted C text byte-verbatim), row 30/91 hit-adapt (the
+// Extract2 calls resolve to the extract2Daf roster-b1 relay of
+// DafInterpStubsT3.kt - STILL RAISED, so cases 3 and 4 raise at
+// the relay exactly as the sibling seats (KillCode/ExpandQS/
+// CompilerIfCode) disclose; the col char* rides the IntCellD
+// carrier of the roster signature), row 33 family hit-reuse (the
+// %s splices fold onto String concat at the emit).
+// Vendor quirks kept: (1) case 3 RETURNS after the _Column emit -
+// the following atoi(...) hor/ver block (10 fprintf lines) is
+// DEAD vendor code, unreachable behind the return; rendered
+// comment-only (the byte_offset comment-only precedent); (2) the
+// col parameter is only READ by case 3, and at EVERY vendor call
+// site with cmnd==3 col is the SAME string as text (the
+// &pd1[sdlim] pair of compiler-write.c iosub and compiler-read.c
+// :63); the "" literal appears only with cmnd 1/2/4, which never
+// read col - so the case-3 fold passes text to the relay (the
+// col carrier stays, dead-in-body like the prnt ss parameter);
+// (3) cases 1/2/4 ignore the col carrier entirely.
+// Dafny: EXEMPT (emitter over the relay seats; journal row).
+
+fun inoutDaf(text: String, cmnd: Int, col: IntCellD): Unit {
+
+    val C = DafCompilerState
+
+    when (cmnd) {
+
+        1 -> { // new page
+
+            // fprintf (Out, "\t fprintf(svPtr->out_file[svPtr->io],\"\\f\");");
+            C.emit("\t fprintf(svPtr->out_file[svPtr->io],\"\\f\");")
+
+            // fprintf (Out, "svPtr->hor[svPtr->io]=1; svPtr->ver[svPtr->io]=1;\n");
+            C.emit("svPtr->hor[svPtr->io]=1; svPtr->ver[svPtr->io]=1;\n")
+        }
+
+        2 -> { // skip line
+
+            // fprintf (Out, "\tfprintf(svPtr->out_file[svPtr->io], \"\\n\"); \n");
+            C.emit("\tfprintf(svPtr->out_file[svPtr->io], \"\\n\"); \n")
+
+            // fprintf (Out, "\tsvPtr->hor[svPtr->io]=0; svPtr->ver[svPtr->io]++; \n");
+            C.emit("\tsvPtr->hor[svPtr->io]=0; svPtr->ver[svPtr->io]++; \n")
+        }
+
+        3 -> { // tab
+
+            // fprintf (Out, "\t _Column(&svPtr->hor[svPtr->io],
+            //               &svPtr->ver[svPtr->io], \n"
+            //               "%s, svPtr->out_file[svPtr->io]); // tab operator\n",
+            //               Extract2(col));
+            // (col == text at every cmnd==3 call site - quirk 2)
+            C.emit("\t _Column(&svPtr->hor[svPtr->io], &svPtr->ver[svPtr->io], \n" +
+                    extract2Daf(text) +
+                    ", svPtr->out_file[svPtr->io]); // tab operator\n")
+
+            // DEAD VENDOR BLOCK (the return above makes it
+            // unreachable; the original follows verbatim in the
+            // journal - quirk 1): ten fprintf(Out,...) lines
+            // emitting the svPtr->hor[svPtr->io] > atoi((const
+            // char *) %s) compare-and-pad ladder with Extract2(col)
+            // spliced four times. Rendered comment-only.
+        }
+
+        4 -> { // text print
+
+            // fprintf (Out,
+            //          "\tsvPtr->hor[svPtr->io] += fprintf(svPtr->out_file[svPtr->io], \"%s\", \n"
+            //          "\t\t%s);\n",
+            //          Extract2(text));
+            C.emit("\tsvPtr->hor[svPtr->io] += fprintf(svPtr->out_file[svPtr->io], \"%s\", \n" +
+                    "\t\t" + extract2Daf(text) + ");\n")
+        }
+    }
+}
 
 fun writeCodeDaf(): Int {
 
