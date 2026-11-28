@@ -31,13 +31,15 @@ private object BuildLocalStateD {
     var stk = 0
 }
 
-// LocalOrder(gb, prior, dir, svPtr) - named-owner stub raised by
-// this render (owner interp-sym.cpp::LocalOrder; not a corpus
-// unit).
-fun localOrderDaf(gb: CharArray, prior: CharArray, dir: CharArray,
-        sv: DafMsv): Int =
-    throw NotImplementedError(
-        "LocalOrder: out-of-scope owner (interp-sym.cpp::LocalOrder; not a corpus unit)")
+// SEAT RELEASED (R2 tranche 4, 2026-11-28, roster row 8): the
+// localOrderDaf raise is DELETED - the body lands in
+// InterpSysfuncMisc.kt at the same name/signature. BLAME
+// CORRECTED with the release: the raise pinned the owner to
+// interp-sym.cpp::LocalOrder, but interp-sym.cpp only CALLS
+// LocalOrder (the NEXT/ORDERNEXT/ORDERPREV arms at
+// interp-sym.cpp:132-134, the same arms buildLocalDaf walks
+// above); the DEFINITION is interp-sysfunc.cpp:798, the row-8
+// residue body.
 
 fun buildLocalDaf(code: Int, g: Int, a: CharArray, out: CharArray,
         sv: DafMsv): Int {

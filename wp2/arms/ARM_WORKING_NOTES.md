@@ -12414,3 +12414,98 @@ Remaining 7: 4 numSetup.h (212), 8 interp-sysfunc (111), 14
 interp-interp (67), 21 mumps.cpp (58), 38 arith.h (47), 39
 interp-lock (97), 40 btree.h (215).
 
+R2 tranche 4 (DAF no-render part 1): the SEVEN residue rows
+close R2. Two rows carry callable surfaces and render REAL
+bodies (rows 8 and 39); five are prelude/declaration residues
+rendered as comment-only ledger seats (the R2T1 unit-155
+precedent).
+
+REAL RENDERS:
+- Row 8 InterpSysfuncMisc.kt: interp-sysfunc.cpp::<misc> (111
+  LOC). The residue holds NINE callable bodies beyond the
+  prelude: VariableNotFound (:230), VariableNotFound1 (:241),
+  ErrorMessage (:251), LocalData (:791), LocalOrder (:798),
+  LocalNext (:813), GlobalNext (:820), LocalGet (:923),
+  GlobalGet (:935) - each a relay onto the RENDERED dispatcher
+  seats (symRetDaf 3/6/11/33, MglobalDaf NEXT/RETRIEVE,
+  sigintDaf); fullUnpad (:969) already rendered
+  (InterpSysfuncUnpad). FOUR STUB RELEASES: variableNotFoundDaf/
+  variableNotFound1Daf (MpstimeMain, blames "not a roster
+  cell" - the bodies belong to this residue row),
+  errorMessageDaf (DafInterpStubsT3), and localOrderDaf
+  (BuildLocal) RELEASED AND BLAME-CORRECTED - the raise pinned
+  interp-sym.cpp::LocalOrder but interp-sym.cpp only CALLS it
+  (:132-134); the DEFINITION is interp-sysfunc.cpp:798. The
+  BuildLocal order arms were latent runtime throws before this
+  release.
+- Row 39 InterpLockMisc.kt: interp-lock.cpp::<misc> (97 LOC).
+  The LOCKFILE service pair cleanLocks (:47) and makeLock (:82)
+  rendered over java.io.RandomAccessFile at the vendor path
+  /tmp/Mumps.Locks (the POSIX O_EXCL race guard is the
+  single-process JVM divergence; the vendor's strncmp prefix
+  arms, the n<=0 blank-record match quirk, the '-' single-space
+  stubs, the 15-space+NUUL blanking, and the unused timeout
+  param kept verbatim). makeLockDaf/cleanLocksDaf RELEASED from
+  DafInterpStubsT3 - the LOCK-command arm and cleanLocksAllD
+  were latent throws. SMOKE-FOUND BUG FIXED DURING RENDER: the
+  record strcpy arms must write the terminating NUL (without it
+  the fields run on as space-padded strings and no unlock/
+  clean ever matches).
+
+COMMENT-ONLY LEDGER SEATS (banner not replicated, every
+element mapped to a standing owner):
+- Row 4 NumSetupHMisc.kt: include/mumpsc/numSetup.h::<misc>
+  (212 LOC) - the operator macro body fragment included by the
+  five interp-arith.cpp operators (NS_ADD/SUB/MULT/DIV/INTDIV
+  at :626/660/672/684/770); every statement lands inside the
+  owning operator bodies; the mpfr/mpz and BIGFLOAT lattices
+  dead (reference build); floatstringDaf/gcvt fmt8g folds.
+- Row 14 InterpInterpMisc.kt: interp-interp.cpp::<misc> (67
+  LOC) - prelude only (Interpret is the rendered roster unit);
+  GTK trio platform edge, GOSUBMAX/SWAP/FORMAX/EXECLEVS/LBLS
+  ride the Interpret owner per the per-unit consumer rule.
+- Row 21 MumpsCppMisc.kt: mumps.cpp::<misc> (58 LOC) - pad is
+  a dead dangling-return helper (NO corpus caller,
+  grep-verified); DBTimePulse dead global; SyncClock/set_alarm
+  are DISTINCT TWINS riding the mpstime carrier seats
+  (syncClockD/setAlarmD); main is roster row 150 (MumpsMainD).
+- Row 38 ArithHMisc.kt: include/mumpsc/arith.h::<misc> (47
+  LOC) - the prototype roster mapped per seat (mltoaDaf,
+  addDaf/subDaf raised stubs, multDaf, divxDaf, the mps family,
+  numcompDaf/numcomp2D, cannonD, itoaD); add1/add3/mult1/divi/
+  numcomp1/mps_pow declaration-only (no seat, grep-verified);
+  FLT_PRECISION consumed only by the dead mpfr lattice.
+- Row 40 BtreeHMisc.kt: include/mumpsc/btree.h::<misc> (215
+  LOC) - every constant rides its landed pin (ADSIZE_D/MBLOCK_D
+  Pb.kt, PAGE_SHIFT_D/GBLBUF_D/AMASK_D Freadx, DBL_STR_D/
+  BLOCK_SPLIT_D/readOnlyD/gbldatD/trx-trace BtreeX, struct
+  buffers the Freadx carrier, GBLPERMIT_D DefinesMisc); the
+  VENDOR TYPO ADZIZE (not ADSIZE) in the MBLOCK rung is
+  unobservable, kept ledger; gp0..gproot dead statics
+  (grep-verified unused); MAX_SQL_TRAN_COUNT unseated.
+
+Smoke: run A the lock lattice (fresh 1, relock 0, wrong-pid
+unlock 0, right-pid unlock 1, relock 1, cleanLocks then relock
+1) all green post-NUL-fix; run B the row-8 relays (localGet
+miss default "dflt", localData 0, localNext -1, localOrder -1
+sv.order=-1) then the released diagnostic chain: bad order dir
+prints the vendor message and terminates "Termination message:
+100 Software Error" via sigintD - by design, not environmental.
+Whole-arm gate clean (kotlinc 2.1.20, 0 errors). Smoke files
+live outside the repo dir; the final gate ran clean over the
+arm alone. Ten files mirrored byte-identical (7 new, 3 edited:
+MpstimeMain, BuildLocal, DafInterpStubsT3).
+
+AUDIT NOTE for C-021: rows 4/8/14/21/38/39/40 close with the
+exact unit-id claims in the file headers; the localOrderDaf
+blame correction and the makeLock strcpy-NUL fix are journal-
+noted; the Extract2 false-clear flag of R2T2 is unchanged.
+
+R2 CLOSED: 15 of 15 rows (T1 32/30/31/25; T2 63/35; T3 69/65;
+T4 4/8/14/21/38/39/40). NEXT: R3 per RENDER-CLOSE-PLAN (rows
+59, 60, 67, 68, 71, 75, 76, 81, 83, 93, 94, 252, 70 - the
+compiler/interp/libmpscpp no-render part 2, incl. Cost row 83
+which may promote the private costSwD in SmithWaterman.kt),
+then R4-R7, then C-021 claim-based re-audit expecting 308/308
+per arm.
+

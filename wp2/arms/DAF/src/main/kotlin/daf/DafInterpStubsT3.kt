@@ -227,21 +227,24 @@ fun extract2Daf(s: String): String =
 // into vd); SetCode call sites resolve there.
 class IntCellD(var v: Int)
 
-fun errorMessageDaf(msg: String, line: Int): Unit =
-    throw NotImplementedError(
-        "ErrorMessage: out-of-scope owner (interpreter misc diagnostic; prototyped by the unit-107 residue)")
+// SEAT RELEASED (R2 tranche 4, 2026-11-28, roster row 8): the
+// errorMessageDaf raise is DELETED - the body is the
+// interp-sysfunc.cpp::<misc> residue body (:251) and lands at
+// the same name/signature in InterpSysfuncMisc.kt (the owning
+// row-8 render). The GlobalOrderH/SysDump/LibmpscppMisc6 call
+// sites resolve unchanged.
 
 fun keyfixDaf(name: CharArray): Unit =
     throw NotImplementedError(
         "keyfix: out-of-scope owner (mumpsc/keyfix.h family, not a corpus unit)")
 
-fun makeLockDaf(a: String, b: String, c: String, d: Char, e: String): String =
-    throw NotImplementedError(
-        "makeLock: out-of-scope owner (lock service helper, not a corpus unit)")
-
-fun cleanLocksDaf(a: String): Unit =
-    throw NotImplementedError(
-        "cleanLocks: out-of-scope owner (lock service helper, not a corpus unit)")
+// SEAT RELEASED (R2 tranche 4, 2026-11-28, roster row 39): the
+// makeLockDaf/cleanLocksDaf raises are DELETED - the bodies are
+// the interp-lock.cpp::<misc> residue bodies (:82/:47, the
+// LOCKFILE service pair) and land at the same names/signatures
+// in InterpLockMisc.kt (the owning row-39 render, the
+// java.io.RandomAccessFile fold). The LOCK-command arm and the
+// cleanLocksAllD relay resolve unchanged.
 
 // levCheckDaf SEAT RELEASED (DAF B7 T3, unit 206): the body moved
 // to CompilerMumpsMisc.kt (levCheckD; the "not a corpus unit"

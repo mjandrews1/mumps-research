@@ -84,13 +84,12 @@ fun subDaf(a: String, b: String, c: CharArray): Unit =
 // deleted here; the unit-184 render Zfcns.kt owns the vendor C
 // symbol zfcn (the call sites above resolve to it - same shape).
 
-fun variableNotFoundDaf(line: Int, name: String): Unit =
-    throw NotImplementedError(
-        "VariableNotFound: out-of-scope owner (interp-sysfunc.cpp::VariableNotFound at 230; not a roster cell)")
-
-fun variableNotFound1Daf(line: Int, name: String): Unit =
-    throw NotImplementedError(
-        "VariableNotFound1: out-of-scope owner (interp-sysfunc.cpp::VariableNotFound1 at 241; not a roster cell)")
+// SEAT RELEASED (R2 tranche 4, 2026-11-28, roster row 8): the
+// variableNotFoundDaf/variableNotFound1Daf raises are DELETED -
+// the bodies are the interp-sysfunc.cpp::<misc> residue bodies
+// (:230/:241, the VariableNotFound constness twins) and land at
+// the same names/signatures in InterpSysfuncMisc.kt (the owning
+// row-8 render). The call sites above resolve unchanged.
 
 fun mpstimeMainDaf(args: Array<String>): Int {
 
