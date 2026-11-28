@@ -31,9 +31,21 @@ package daf
 
 fun xindexDaf(s: CharArray, sOff: Int, pat: CharArray, patOff: Int, from: Int): Int {
     // pattern length: for (i=0; ptrn[i]; i++); --i  (last index)
+    //
+    // RELEASE FIX (2026-11-28, R2 tranche 3, rows 65/69): the
+    // vendor --i is UNCONDITIONAL; the landed body had it guarded
+    // (if (i > 0) i--), which broke the empty-pattern quirk: a
+    // NUL-first pattern makes i = -1, the compare loop
+    // for (l = 0; l <= i; l++) is vacuous, and xindex returns
+    // found (istrt + 1). The interp patrn row-65 render rides
+    // that quirk on its trailing-NUL atom (the class test of the
+    // dead atom must PASS); smoke-caught (pm relay returned 99
+    // on every pattern before the fix). The unconditional i--
+    // restores the vendor verbatim; the 3-arg CompilerSys1Xindex
+    // delegate inherits the fix (same body, its own roster row).
     var i = 0
     while (pat[patOff + i] != NUL_D) i++
-    if (i > 0) i--
+    i--
     // source last index j
     var j = 0
     while (s[sOff + j] != NUL_D) j++

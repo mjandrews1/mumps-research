@@ -632,10 +632,27 @@ fun GlobalGetS(a: String): String {
 // ---- pmw x5 -> pmD relay ----
 
 // int pm(...) - the body lives at interp-pm.cpp:43 (not a corpus
-// unit): named stub (row 37/90).
-fun pmD(a: String, b: String, svPtr: DafMsv): Int =
-    throw NotImplementedError(
-        "pm: out-of-scope owner (interp-pm.cpp::pm, l.43; not a corpus unit)")
+// unit). RELEASED at the R2 tranche 3 patrn render (2026-11-28,
+// rows 65/69): the 3-line vendor body is now fully seated - the
+// strcpy of the pattern into svPtr->bd, the patrn call onto the
+// patrnSvDaf seat (Patrn.kt, roster row 65), and the ierr1
+// return (the Int-return fold of the externs.h residue). The
+// strcpy is unbounded in the vendor (UB past the carrier); the
+// render keeps the same unguarded write over the 500-char
+// svPtr.bd carrier (throws where the C overruns, bounds-walk
+// quantization ledger).
+fun pmD(a: String, b: String, svPtr: DafMsv): Int {
+    // strcpy((char *) svPtr->bd, (char *) pattern);
+    val p = b.toCharArray()
+    var w = 0
+    while (w < p.size) {
+        svPtr.bd[w] = p[w]
+        w++
+    }
+    svPtr.bd[w] = NUL_D
+    // patrn((unsigned char *) string, svPtr); return ierr1;
+    return patrnSvDaf(a.toCharArray().plus(NUL_D), svPtr)
+}
 
 // int pmw(char *a, char *b, struct MSV *): the runtime pattern-match
 // wrapper family (rows 98/99 collapse onto the String seats).

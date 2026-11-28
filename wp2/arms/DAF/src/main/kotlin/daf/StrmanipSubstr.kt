@@ -49,7 +49,17 @@ fun substrDaf(src: CharArray, srcOff: Int, out: CharArray, from: Int, lenIn: Int
     len = len - 1        // len--
     var i = 0
     while (i <= len) { // for (i = 0; i <= len; i++) out[i] = in[start++];
-        if (start < 0 || srcOff + start >= src.size || i >= out.size) {
+        // RELEASE FIX (2026-11-28, R2 tranche 3, rows 65/69): the
+        // bound is the ABSOLUTE carrier index srcOff + start, not
+        // start alone. The vendor call substr(&bd[1], tmp, 0, n)
+        // of the interp patrn atom scanner reads &bd[1][-1] =
+        // bd[0], an in-array C read (the from=0 first-atom fold);
+        // the landed start < 0 guard clipped it to the empty slice
+        // and every definite interp pattern counted 0 (smoke-caught
+        // via the pm relay: 2U vs AB returned 0). The absolute
+        // bound keeps the carrier-safe clip and restores the
+        // in-array negative-offset read verbatim.
+        if (srcOff + start < 0 || srcOff + start >= src.size || i >= out.size) {
             // realloc-guard quantization: the C write is unbounded;
             // the render bounds at the carriers
             break

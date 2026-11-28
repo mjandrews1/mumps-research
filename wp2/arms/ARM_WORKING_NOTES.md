@@ -12346,3 +12346,71 @@ R2 progress: 6 of 15 rows (32, 30, 31, 25, 63, 35). Remaining
 40 btree.h (215), 65 interp-parse.cpp::patrn (71), 69
 compiler-sys1.c::patrn (127).
 
+R2 tranche 3 (DAF no-render part 1): the patrn DISTINCT-TWIN
+pair, both rows fresh renders (the "no seat found" demotions of
+the audit; the getstr2 precedent - first DAF seat, no stub to
+release for the twins themselves).
+
+- Row 69 Patrn.kt patrnDaf(ad, bd):
+  compiler-sys1.c::patrn (127 LOC, vendor :582): the
+  pattern-match driver over the bd[1] buffer (atom scanner:
+  count, optional .low.high indefinite run, class char or quoted
+  literal with the 210 escaped-quote unescape written back into
+  the carrier in place; then the definite match or the
+  retry/retry1/recount odometer). NO vendor call site (declared
+  compiler-parse.c:150, never called - the parse calls only
+  patrn1 at :497); stands alone like patrn1SvD. Seats:
+  matchD (the row-212 carrier binding, bd as param),
+  compilerSubstrD (own-TU substr, srcOff=1), cannonD,
+  xindexDaf 3-arg, atoi over the cstring fold. ierr1 folds onto
+  the Int return (the externs.h declaration-only residue names
+  its first body owner here; rows 6/22).
+- Row 65 Patrn.kt patrnSvDaf(ad, svPtr):
+  interp-parse.cpp::patrn (71 LOC, vendor :1394): the svPtr
+  twin over svPtr.bd[0] (0-based), substrDaf/xindexDaf 5-arg of
+  the interp TU (the patrn1Sv seat split). The vendor caller is
+  interp-pm.cpp::pm (out of corpus); the pmD named stub is
+  RELEASED at this render onto the 3-line body (strcpy of the
+  pattern into svPtr.bd, patrnSvDaf relay, ierr1 return) - the
+  GlobalPattern/pmw caller lattice now resolves.
+- DISTINCT-TWIN divergence kept verbatim: the interp loop bound
+  is i <= strlen(&bd[0]) (i from 0), which admits the NUL
+  terminator as a trailing atom; the NUL atom passes the class
+  test via the xindex empty-pattern quirk (the unconditional --i
+  vacates the compare loop, xindex returns found) and dies
+  harmlessly in match (ct==0 guard, low=0). The compiler twin
+  scans i=1..strlen(&bd[1]) and never reads the NUL. The quirk
+  was VERIFIED empirically before rendering (line-for-line
+  python transcription probe over the vendor bodies: 2U/AB=1,
+  1.3U/AB=1, 2U/A1=0, 1"AB"/AB=1, 1E/x=1, .2A/A=1).
+- TWO SEAT RELEASE-FIXES (smoke-caught, both landed units):
+  (a) InterpStrmanipXindex.kt (row 260): the vendor --i is
+  UNCONDITIONAL; the landed if (i > 0) guard broke the
+  empty-pattern quirk (every interp pattern returned 99 via the
+  pm relay before the fix). Restored verbatim; the 3-arg
+  CompilerSys1Xindex delegate inherits the fix.
+  (b) StrmanipSubstr.kt (row 190): the carrier bound is the
+  ABSOLUTE index srcOff + start, not start alone. The vendor
+  atom-scanner call substr(&bd[1], tmp, 0, n) reads &bd[1][-1] =
+  bd[0], an in-array C read; the landed start < 0 guard clipped
+  it to the empty slice and every definite interp pattern
+  counted 0 (2U vs AB returned 0). Absolute bound restores the
+  negative-offset in-array read verbatim.
+
+Smoke (jar under timeout 60): pm relay 2U/AB=1, 1.3U/AB=1,
+2U/A1=0, 1"AB"/AB=1, 1E/x=1, .2A/A=1, 2Q/AB=99 (the goto err
+ladder); compiler twin direct 2U/AB=1, 1"AB"/AB=1, 1.3U/AB=1.
+All ten match the python probe exactly. Whole-arm gate clean
+(kotlinc 2.1.20, 0 errors). Smoke file removed before the final
+gate.
+
+AUDIT NOTE for C-021 (journal-noted): rows 65/69 close as fresh
+patrn renders; the Extract2 false-clear flag of R2T2 is
+unchanged (extract2Daf stays the raised roster-b1 relay; vendor
+Extract2 :2082 is distinct from Extract2a :2115).
+
+R2 progress: 8 of 15 rows (32, 30, 31, 25, 63, 35, 65, 69).
+Remaining 7: 4 numSetup.h (212), 8 interp-sysfunc (111), 14
+interp-interp (67), 21 mumps.cpp (58), 38 arith.h (47), 39
+interp-lock (97), 40 btree.h (215).
+
