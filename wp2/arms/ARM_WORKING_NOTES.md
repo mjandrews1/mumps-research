@@ -12509,3 +12509,52 @@ which may promote the private costSwD in SmithWaterman.kt),
 then R4-R7, then C-021 claim-based re-audit expecting 308/308
 per arm.
 
+comment-only prelude residue rows rendered and gated clean (0
+errors, whole-arm kotlinc):
+
+- row 59 compiler-abrtx.c::<misc> (30 LOC) ->
+  CompilerAbtxMisc.kt: banner + May 17 2024 date + the 4-include
+  ladder (stdio.h, mumpsc/memsize.h, mumpsc/compiler-macros.h,
+  mumpsc/compiler-globals-ext.h) mapped to standing owners; the
+  TU's only function abrtx is RELEASED at CompilerAbtx.kt.
+- row 60 compiler-doty.c::<misc> (30 LOC) ->
+  CompilerDotyMisc.kt: same include set, June 11 2024 date;
+  doty RELEASED at Doty.kt.
+- row 93 compiler-epi.c::<misc> (30 LOC) -> CompilerEpiMisc.kt:
+  same include set, June 16 2024 date; epi RELEASED at
+  CompilerEpi.kt.
+- row 94 compiler-read.c::<misc> (30 LOC) -> CompilerReadMisc.kt:
+  same include set, May 15 2024 date; read_code RELEASED at
+  ReadCode.kt.
+  (All four are the R2T1 CompilerIfMisc row-30 congener: banner
+  not replicated, includes single-owner-ledgered, no Kotlin
+  emitted.)
+- row 76 interp-parse.cpp::<misc> (59 LOC) ->
+  InterpParseMisc.kt: banner + astyle + Feb 13 2026 + include
+  ladder (SAME as the InterpInterpMisc row-14 ledger, cited not
+  re-bound); defines OPEN_PAREN 206 / COMMA 207 / CLOSE_PAREN
+  209 consumed per-unit by the parse owners; VENDOR QUIRK kept
+  verbatim: the vendor comment at interp-parse.cpp:262 ("206 =
+  open; 207 = close; 208 = comma; 209 = colon") contradicts its
+  own defines, kin of the already-ledgered CODED_* inversion
+  (CompilerParseMisc.kt:55-63); full prototype roster mapped to
+  seats: lpadDaf, substrDaf, sigintDaf, LocalName.kt (unit 105),
+  GlobalQuery.kt, qsubDaf (b7, InterpSymQsub), Qlength.kt (unit
+  145), errorMessageDaf (InterpSysfuncMisc.kt, released R2T4),
+  zfcnDaf (Zfcns.kt), Fcn.kt (roster B4), xindexDaf (3-arg +
+  5-arg seats), TimeOut (SysfuncHMisc ledger), directReadDaf
+  (DirectRead.kt), TimeOutGetstr1.kt, symFreeDaf (SymFree.kt),
+  sqlDaf (InterpSql.kt), makeLock/cleanLocks (InterpLockMisc.kt,
+  released R2T4), patrn1SvDaf/patrnSvDaf (Patrn.kt R2T3), matchD
+  (Match.kt), extern short ierr1 (Int-return fold, R2T3
+  ledger).
+
+No smoke surface: comment-only seats carry no callable bodies
+(the unit-155 disposition). R3 progress: 5 of 13. Remaining R3:
+rows 67 (interp-arith prelude), 252 (adjudicate vs
+InterpNativeBtreeMisc.kt), 71 bmg_fsearch (real render), 75
+RunMumps (real render), 83 Cost (possible costSwD promotion in
+SmithWaterman.kt), 68 globalClass.h (485 LOC, biggest), 81
+cppsysfunc.h, 70 errmod_ (folds to the emitInterpretDaf error
+ladder).
+
