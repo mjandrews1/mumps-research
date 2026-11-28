@@ -438,15 +438,170 @@ internal fun shredFaceZb(sv: Msv, ep: String, arg1: String, arg2: String): Strin
 // mstring global::TermCorrelate(global &) - the 10390 face's
 // callee. Owner: libmpscpp.cpp::global::TermCorrelate, roster
 // 14, batch 1 (the InterpService termCorrelateSvcZb pin).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row 19):
+// libmpscpp.cpp::global::TermCorrelate (29 LOC; the DOC twin
+// TermCorrelate.kt) - the term-correlation writer: walks this
+// global's doc level, then the term level under each doc, then
+// the co-occurring term-pair level, and symmetrizes the pair
+// counts into global B. The vendor member seats ride the arm's
+// GlobalNode lattice (order/kill/data/setValue; layout owner
+// roster 89 pending - the docCorrelate/Transpose precedents).
+//
+// Consults (BASE-log rows hit-reuse/hit-adapt, nominal
+// 2026-11-28T00:00:00Z):
+//   h014 out_of_scope_call - hit-reuse: the Order walks ride
+//     GlobalNode.order(1) (the docCorrelate precedent), the
+//     B() kill the zero-arg invoke + kill seat, the Data probe
+//     GlobalNode.data(), the keyed assignments setValue.
+//   h017 naming - hit-reuse: doc/term1/term2/xi keep vendor
+//     names; the seat name termCorrelateZb keeps the
+//     termCorrelateFaceZb binding unchanged.
+//   h019 class_member_carrier - hit-adapt: the DOC twin used
+//     the keyed globalOrderN/globalSetKeyed stub family; the
+//     arm binds the GlobalNode carrier lattice instead (the
+//     Transpose member precedent), same observable flow.
+//   Dafny: EXEMPT (the order/data/store walk over stubbed
+//     member seats; the Jaccard family record).
+//
+// Vendor quirks kept (ledgered):
+//   - int xi is declared INSIDE the term2 loop, after the
+//     break test (kept as the local with that note).
+//   - the second assignment B(term2,term1)=B(term1,term2)
+//     reads the ALREADY INCREMENTED B(term1,term2); the
+//     incremented value is captured once and written to both
+//     seats in order (the DOC twin derivation).
+//   - B(term1,term2)=B(term1,term2)+1 is the mstring add: the
+//     double parse of the current value, +1, stored through
+//     the fmtG assignment format (the docCorrelate setValue
+//     precedent).
 internal fun GlobalRef.termCorrelateZb(B: GlobalRef) {
-    TODO("stub: owner libmpscpp.cpp::global::TermCorrelate (roster 14, batch 1)")
+    B.invoke("").kill() // B().Kill()
+
+    var doc = ""
+
+    while (true) {
+        doc = this.invoke(doc).order(1) // doc = (*this)(doc).Order(1)
+        if (doc == "") break
+
+        var term1 = ""
+
+        while (true) {
+            term1 = this.invoke(doc, term1).order(1)
+            if (term1 == "") break
+
+            var term2 = term1
+
+            while (true) {
+                term2 = this.invoke(doc, term2).order(1)
+                if (term2 == "") break
+
+                // vendor quirk: int xi is declared here, inside
+                // the innermost loop, after the break test
+                val xi = B.invoke(term1, term2).data()
+
+                if (xi) {
+                    // B(term1,term2)=B(term1,term2)+1; the
+                    // incremented value captured once
+                    val incremented = fmtG(
+                        strtodC(B.invoke(term1, term2).value()) + 1.0
+                    )
+                    B.invoke(term1, term2).setValue(incremented)
+                    // B(term2,term1)=B(term1,term2) - reads the
+                    // already-incremented value
+                    B.invoke(term2, term1).setValue(incremented)
+                } else {
+                    B.invoke(term1, term2).setValue("1")
+                    B.invoke(term2, term1).setValue("1")
+                }
+            }
+        }
+    }
 }
 
 // void global::Centroid(global &) - the 10526 face's callee.
 // Owner: libmpscpp.cpp::global::Centroid, roster 112, batch 4
 // (the InterpService centroidSvcZb pin).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row
+// 106): libmpscpp.cpp::global::Centroid (30 LOC; the DOC twin
+// Centroid.kt) - the class-global Centroid member: walks the
+// invoking reference's two-level subscript domain,
+// accumulating the second-level values into the argument
+// global B, then divides each accumulated node by its count
+// in B(bb, "1"). The member seats ride the arm's GlobalNode
+// lattice (order/kill/data/value/setValue; layout owner
+// roster 89 pending).
+//
+// Consults (BASE-log rows hit-reuse/hit-adapt, nominal
+// 2026-11-28T00:00:00Z):
+//   h014 out_of_scope_call - hit-reuse: order/kill/data/
+//     value/setValue seats (the TermCorrelate precedent);
+//     strtodC/atolC for the double and int parses.
+//   h017 naming - hit-reuse: aa/bb/x keep vendor names; the
+//     seat name centroidZb keeps the centroidFaceZb binding.
+//   h019 class_member_carrier - hit-adapt: the DOC twin used
+//     the globalOrder2/globalGetDoubleKeyed stub family; the
+//     arm binds the GlobalNode lattice (the same adaptation
+//     as the row-19 seat above).
+//   Dafny: EXEMPT (the order/data/store walk; the family
+//     record).
+//
+// Vendor quirks kept (ledgered):
+//   - the else branch concatenates B(bb) + (*this)(aa,bb) as
+//     STRINGS (the C++ string operator+, not numeric addition
+//     - observable when the values are non-numeric; the DOC
+//     twin derivation).
+//   - B(bb, "1")++ is the integer increment operator: the
+//     atolC parse of the count, +1, stored as the int string
+//     (the discarded-result fold).
+//   - the final walk reads x = (double) B(bb, "1") then
+//     B(bb) /= x - the DATA node is divided as a double
+//     through the fmtG assignment format.
+//   - bb="" resets between the outer and final walks.
 internal fun GlobalRef.centroidZb(B: GlobalRef) {
-    TODO("stub: owner libmpscpp.cpp::global::Centroid (roster 112, batch 4)")
+    var aa = ""
+    var bb = ""
+
+    B.invoke("").kill() // B().Kill()
+
+    while (true) {
+        aa = this.invoke(aa).order(1)
+        if (aa == "") break
+
+        bb = ""
+
+        while (true) {
+            bb = this.invoke(aa, bb).order(1)
+            if (bb == "") break
+
+            if (!B.invoke(bb).data()) {
+                // B(bb) = (*this)(aa,bb) - the raw string store
+                B.invoke(bb).setValue(this.invoke(aa, bb).value())
+                B.invoke(bb, "1").setValue("1")
+            } else {
+                // B(bb) = B(bb) + (*this)(aa,bb) - the STRING
+                // concat of the vendor else branch
+                B.invoke(bb).setValue(
+                    B.invoke(bb).value() + this.invoke(aa, bb).value()
+                )
+                // B(bb,"1")++ (the int increment, result discarded)
+                B.invoke(bb, "1").setValue(
+                    (atolC(B.invoke(bb, "1").value()) + 1L).toString()
+                )
+            }
+        }
+    }
+
+    bb = ""
+
+    while (true) {
+        bb = B.invoke(bb).order(1)
+        if (bb == "") break
+
+        val x = strtodC(B.invoke(bb, "1").value()) // x = B(bb,"1")
+        B.invoke(bb).setValue(fmtG(strtodC(B.invoke(bb).value()) / x))
+    }
 }
 
 // ------------------------------------------------------------------------

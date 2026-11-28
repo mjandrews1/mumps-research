@@ -77,11 +77,136 @@ private fun scanSvcZb(sv: Msv): String {
 private fun scanAlnumSvcZb(sv: Msv, ep: String): String {
     TODO("stub: owner libmpscpp.cpp::ScanAlnum (roster 77, batch 3)")
 }
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row 10):
+// libmpscpp.cpp::Input (40 LOC; the DOC twin Input.kt) - the
+// READ-style word reader, rendered whole at this seat (the
+// non-unit status of the pin: Input IS the corpus unit, the
+// stub was the face). Loops fgets over the input unit, drops
+// newline-only lines, scans whitespace-delimited tokens, strips
+// punctuation (keeping the hyphen, the C ispunct ASCII domain
+// helper below), and stores each word under the name subscript
+// via sym_ with the strcatx x01 encoding; returns the word
+// count (or "0" at end of input).
+//
+// Consults (BASE-log rows hit-reuse/hit-adapt, nominal
+// 2026-11-28T00:00:00Z):
+//   h008 static_scratch - hit-adapt: the vendor static char
+//     tmp[1024]/scount[32] fold to locals (the DOC twin kept
+//     the InputStatic holder; this arm has no aliasing caller,
+//     fresh-per-call, journaled).
+//   h011 goto_linearization - hit-reuse: the vendor goto
+//     reread linearizes as the reread flag loop (the DOC twin
+//     precedent); the noword double-semicolon label quirk kept
+//     as the comment ledger.
+//   h013 dead_store - hit-reuse: int j in the vendor token
+//     scan and the ep parameter are dead; kept in shape only.
+//   h014 out_of_scope_call - hit-reuse: sym_ rides the rendered
+//     InterpSym seat; the vendor strcatx inline (inline.h:46)
+//     folds to the String concat with the CHAR_1 delimiters
+//     byte-exact (the DOC twin derivation).
+//   h020 pointer_handle - hit-adapt: fgets over the FILE*
+//     in_file[io] rides the arm RandomAccessFile carrier; an
+//     unopened unit (the io==5 console fold: the arm's
+//     in_file[5] is null, the vendor holds stdin there)
+//     returns "0" where the vendor dereferences NULL - the
+//     divergence journaled.
+//   Dafny: EXEMPT (sym_ store walk side effect plus the fgets
+//     I/O face; the DOC-arm family exemption, journal row).
+//
+// Vendor quirks kept (ledgered):
+//   - the retained-newline blank-line test (line[0]=='\n')
+//     sees the same lines as the stripped-empty fold (fgets
+//     stops at the FIRST newline; the DOC twin derivation).
+//   - tmp[1023]=0 truncation quirk kept via the 1023 cap.
 private fun inputSvcZb(sv: Msv, ep: String, name1: String): String {
-    TODO("stub: owner libmpscpp.cpp::Input (roster 23, batch 1 - the old pin said roster 9, C-015)")
+    var count = 0
+
+    sv.symflg = 2 // kill existing array
+    sym_(2, name1, CharArray(0), sv)
+
+    // goto reread (h011 flag)
+    var line: String
+    while (true) {
+        val raf = sv.in_file[sv.io] ?: return "0" // fgets(NULL) fold, h020
+        val sb = StringBuilder()
+        var eof = true
+        while (sb.length < STR_MAX - 1) {
+            val c = raf.read()
+            if (c == -1) break
+            eof = false
+            if (c == '\n'.code) break
+            sb.append(c.toChar())
+        }
+        if (eof && sb.isEmpty()) return "0" // fgets NULL at EOF
+        line = sb.toString()
+        if (line.isEmpty()) continue // line[0]=='\n': reread
+        break
+    }
+
+    var off = 0
+    while (true) {
+        // sscanf(&line[off],"%1023s",tmp1): the next token
+        while (off < line.length && (line[off] == ' ' || line[off] == '\t')) off++
+        var tlen = 0
+        while (off + tlen < line.length && line[off + tlen] != ' ' &&
+            line[off + tlen] != '\t') {
+            tlen++
+        }
+        if (tlen == 0) {
+            sv.tpx = 0
+            return count.toString()
+        }
+        val tmp1 = line.substring(off, off + tlen) // tmp1[tlen]=0
+
+        sv.tpx = 1
+
+        // strip punctuation, keep hyphens (tmp1 -> tmp, cap 1023)
+        val sb = StringBuilder()
+        var x = 0
+        while (x < tlen && x < 1023) {
+            if (tmp1[x] == '-' || !isPunctAsciiZb(tmp1[x])) {
+                sb.append(tmp1[x])
+            }
+            x++
+        }
+        val tmp = sb.toString()
+
+        if (tmp.isNotEmpty()) {
+            val scount = count.toString()
+            count++
+            // strcatx(name,""); strcatx(name,scount) - the x01
+            // delimiter appends (inline.h:46; trailing CHAR_1
+            // kept byte-exact, the DOC twin derivation)
+            val name = name1 + '\u0001' + scount + '\u0001'
+            sv.symflg = 0 // store
+            sym_(0, name, tmp.toCharArray(), sv)
+        }
+        // noword (vendor double-semicolon label quirk)
+
+        while (off < line.length && line[off] != ' ' && line[off] != '\t') off++
+
+        if (off >= line.length) {
+            sv.tpx = 0
+            return count.toString()
+        }
+
+        off++
+    }
 }
+
+// C ispunct ASCII domain as byte ranges (33-47, 58-64, 91-96,
+// 123-126; the third range written in codes to keep the
+// backtick byte out of source text - the DOC twin helper)
+private fun isPunctAsciiZb(c: Char): Boolean {
+    val b = c.code
+    return b in 33..47 || b in 58..64 || b in 91..96 || b in 123..126
+}
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row 72):
+// the Cosine service face RELEASES onto the ADJ23
+// cosineFaceZb (LibmpscppMisc9.kt:247), which binds the row-72
+// Cosine kernel render (the BothStubs seat) direct.
 private fun cosineSvcZb(sv: Msv, ep: String, a: String, b: String): String {
-    TODO("stub: owner libmpscpp.cpp::Cosine (roster 85, batch 3)")
+    return cosineFaceZb(sv, ep, a, b)
 }
 // Sim1 service face - RELEASED at the roster-198 render
 // (Sim1.kt: sim1FaceZb, the non-unit :10431 wrapper). The old
@@ -92,11 +217,21 @@ private fun cosineSvcZb(sv: Msv, ep: String, a: String, b: String): String {
 private fun jaccardSvcZb(sv: Msv, ep: String, a: String, b: String): String {
     TODO("stub: owner libmpscpp.cpp::Jaccard (roster 269, batch 9 - the old pin said roster 255, C-015; the unit-269 render lands the GlobalRef member face this batch)")
 }
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row
+// 106): the Centroid service face RELEASES onto the ADJ23
+// centroidFaceZb (LibmpscppMisc9.kt:394), which binds the
+// row-106 global::Centroid member render (the centroidZb seat
+// in that file).
 private fun centroidSvcZb(sv: Msv, ep: String, a: String, b: String): String {
-    TODO("stub: owner libmpscpp.cpp::global::Centroid (roster 112, batch 4 - the old pin said roster 210, C-015)")
+    return centroidFaceZb(sv, ep, a, b)
 }
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row 19):
+// the TermCorrelate service face RELEASES onto the ADJ23
+// termCorrelateFaceZb (LibmpscppMisc9.kt:270), which binds the
+// row-19 global::TermCorrelate member render (the
+// termCorrelateZb seat in that file).
 private fun termCorrelateSvcZb(sv: Msv, ep: String, a: String, b: String): String {
-    TODO("stub: owner libmpscpp.cpp::global::TermCorrelate (roster 14, batch 1 - the old pin said roster 36, C-015)")
+    return termCorrelateFaceZb(sv, ep, a, b)
 }
 private fun docCorrelateSvcZb(
     sv: Msv, ep: String, a: String, b: String, fcn: String, threshold: String
@@ -109,11 +244,113 @@ private fun idfSvcZb(sv: Msv, ep: String, a: String, b: String): String {
 private fun countSvcZb(sv: Msv, ep: String, a: String): String {
     TODO("stub: owner libmpscpp.cpp::Count (roster 98, batch 4 - the old pin said roster 120, C-015)")
 }
-private fun maxSvcZb(sv: Msv, ep: String, a: String): String {
-    TODO("stub: owner libmpscpp.cpp::Max (roster 68, batch 3)")
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row 89):
+// libmpscpp.cpp::Max (17 LOC; the DOC twin Max.kt) - the free
+// max-intrinsic wrapper rendered at this seat. The coded
+// argument parse: trailing SOH pair strip, SOH scan, j the
+// byte at the scan stop, the name past the caret, then the
+// member dispatch a("").Max() / a(sub).Max() via the
+// roster-202 MakeGlobal operator() fold onto the B6-T2
+// globalMax package seat (the kernel row rendered; the DOC
+// twin's Stubs.globalMax delegate flip is this arm's direct
+// call). sprintf "%g" rides fmtG.
+//
+// Consults (BASE-log rows hit-reuse/hit-adapt, nominal
+// 2026-11-28T00:00:00Z):
+//   h008 static_scratch - hit-reuse: static char tmp[32]
+//     folds to the fresh fmtG String return.
+//   h009 format_string - hit-reuse: "%g" via fmtG
+//     (cFormatG 6-digit family, Locale.US).
+//   h012 unsigned_byte_domain - hit-reuse: the coded-argument
+//     comparisons stay in the char byte domain.
+//   h013 dead_store - hit-reuse: int j of the vendor is the
+//     scan-stop byte (read once, the if(!j) arm); ep dead.
+//   h014 out_of_scope_call - hit-reuse: MakeGlobal (roster
+//     202) and globalMax (the unit-171 kernel) called direct;
+//     the sv/ep pair kept for the vendor call shape.
+//   Dafny: EXEMPT (the globalMax XNEXT walk plus the %g
+//     round-trip; the family exemption, journal row).
+//
+// Vendor quirks kept (ledgered):
+//   - the trailing SOH pair strip reads arg1[i-2] only when
+//     arg1[i-1]==1 (at strlen==1 with arg1[0]==1 the vendor
+//     reads arg1[-1], UB); guarded (the Avg face precedent).
+private fun maxSvcZb(sv: Msv, ep: String, arg1: String): String {
+    // i = strlen(arg1); if (i>0 && arg1[i-1]==1 && arg1[i-2]==1)
+    //   arg1[i-2]=0;
+    var a1 = arg1
+    if (a1.length >= 2 && a1[a1.length - 1] == '\u0001' &&
+        a1[a1.length - 2] == '\u0001') {
+        a1 = a1.substring(0, a1.length - 2)
+    }
+
+    // for (i=0; arg1[i]!=0; i++) if (arg1[i]==1) break;
+    var i = 0
+    while (i < a1.length && a1[i] != '\u0000') {
+        if (a1[i] == '\u0001') break
+        i++
+    }
+    // j = arg1[i];
+    val j = if (i < a1.length) a1[i] else '\u0000'
+
+    val nameA = a1.substring(1, i) // global a(&arg1[1]) - bypass caret
+
+    // if (!j) x = a("").Max(); else x = a(&arg1[i+1]).Max();
+    val sub = if (j == '\u0000') "" else a1.substring(i + 1)
+    val g = MakeGlobal(0, nameA, "a", listOf(sub))
+
+    val x = globalMax(g.ref)
+
+    return fmtG(x) // sprintf(tmp,"%g",x); return tmp;
 }
-private fun minSvcZb(sv: Msv, ep: String, a: String): String {
-    TODO("stub: owner libmpscpp.cpp::Min (roster 99, batch 4 - the old pin said roster 69 batch 3, C-015; the 17-loc simple Max/Min pair splits 68 B3 / 99 B4 in the corpus)")
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row
+// 120): libmpscpp.cpp::Min (17 LOC; the DOC twin Min.kt) - the
+// free min-intrinsic wrapper, the row-89 Max sibling
+// byte-identical in shape. The member dispatch lands on the
+// row-51 globalMin kernel render (GlobalMin.kt, this tranche)
+// via the roster-202 MakeGlobal fold - where the DOC twin
+// called its unit-44 GlobalRef.Min() member direct, the
+// same-name Min wrapper of this arm has no sibling asymmetry:
+// the kernel is in-scope this tranche.
+//
+// Consults (BASE-log rows hit-reuse/hit-adapt, nominal
+// 2026-11-28T00:00:00Z):
+//   h008 static_scratch - hit-reuse: fresh fmtG String return.
+//   h009 format_string - hit-reuse: "%g" via fmtG.
+//   h012 unsigned_byte_domain - hit-reuse: coded-argument
+//     comparisons in the char byte domain.
+//   h013 dead_store - hit-reuse: j the scan-stop byte; ep
+//     dead; kept in shape.
+//   h014 out_of_scope_call - hit-reuse: MakeGlobal (roster
+//     202) and the row-51 globalMin kernel called direct.
+//   Dafny: EXEMPT (the globalMin XNEXT walk plus the %g
+//     round-trip; the family exemption, journal row).
+//
+// Vendor quirks kept (ledgered):
+//   - the i==1 trailing-pair UB edge (the Max face ledger,
+//     guarded identically).
+private fun minSvcZb(sv: Msv, ep: String, arg1: String): String {
+    var a1 = arg1
+    if (a1.length >= 2 && a1[a1.length - 1] == '\u0001' &&
+        a1[a1.length - 2] == '\u0001') {
+        a1 = a1.substring(0, a1.length - 2)
+    }
+
+    var i = 0
+    while (i < a1.length && a1[i] != '\u0000') {
+        if (a1[i] == '\u0001') break
+        i++
+    }
+    val j = if (i < a1.length) a1[i] else '\u0000'
+
+    val nameA = a1.substring(1, i) // global a(&arg1[1]) - bypass caret
+
+    val sub = if (j == '\u0000') "" else a1.substring(i + 1)
+    val g = MakeGlobal(0, nameA, "a", listOf(sub))
+
+    val x = g.globalMin()
+
+    return fmtG(x) // sprintf(tmp,"%g",x); return tmp;
 }
 private fun diceSvcZb(sv: Msv, ep: String, a: String, b: String): String {
     TODO("stub: owner libmpscpp.cpp::Dice service face (roster 175, batch 6 - the old pin said roster 158, C-015; the B6 render seats the GlobalRef member face)")

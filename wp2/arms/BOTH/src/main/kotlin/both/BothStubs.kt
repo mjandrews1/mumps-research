@@ -110,11 +110,92 @@ internal fun GlobalNode.transpose(other: GlobalNode) {
     }
 }
 
-// global-class member Multiply(b,c) - owner: libmpscpp.cpp::global::
-// Multiply, roster unit 213, batch 2. TODO-stub (h014); the caller
-// passes the three file-level wrappers' carriers.
+// global-class member Multiply(b,c) - owner: libmpscpp.cpp::
+// global::Multiply, roster unit 213, batch 2.
+//
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row
+// 42): libmpscpp.cpp::global::Multiply (35 LOC; the DOC twin
+// GlobalMultiply.kt) - the three-reference class-global
+// member: C = this x B (matrix product keyed by the shared
+// column/level structure). The vendor control flow is kept
+// verbatim: the row/column/level Order walks, the B(k) Data()
+// guard continue, and the first-time vs. accumulate branches.
+// PER THE Sim1W STANDING RULE (the unit-200 MultiplyString
+// ledger): the later-landing render owns the member seat;
+// the unit-200 file-level string wrapper keeps its inline
+// same-body kernel over A unchanged.
+//
+// Consults (BASE-log rows hit-reuse/hit-adapt, nominal
+// 2026-11-28T00:00:00Z):
+//   h014 out_of_scope_call - hit-reuse: the Order/Kill/Data/
+//     valuation/assignment seats ride the GlobalNode lattice
+//     (layout owner roster 89 pending - the docCorrelate/
+//     Transpose precedents); the double fetch/store ride
+//     strtodC and the fmtG assignment format (the unit-200
+//     kernel idiom, byte-identical here).
+//   h017 naming - hit-reuse: i/j/k/m keep vendor names; the
+//     seat keeps the multiply name (the unit-138
+//     a.multiply(b,c) binding unchanged).
+//   h019 class_member_carrier - hit-reuse: the receiver state
+//     rides the GlobalRef carrier, (*this) the implicit
+//     receiver (the Transpose precedent).
+//   Dafny: EXEMPT (the order/data/store walk; the family
+//     record).
+//
+// Vendor quirks kept (ledgered):
+//   - the vendor commented-out debug printf fossils (the
+//     C(i,m)=1 line and the nine printf comment lines) are
+//     kept verbatim as comments (the DOC twin ledger).
+//   - k=j then B(k)... : the k alias kept exact.
 internal fun GlobalRef.multiply(b: GlobalRef, c: GlobalRef) {
-    TODO("stub: owner libmpscpp.cpp::global::Multiply (roster unit 53, batch 2 - the old pin said roster 213, a both_seq number, C-015)")
+    c.invoke("").kill() // C().Kill()
+    var i = ""
+
+    while (true) {
+        i = this.invoke(i).order(1) // each row
+        if (i == "") break
+
+        var j = ""
+        while (true) {
+            j = this.invoke(i, j).order(1) // each column
+            if (j == "") break
+
+            val k = j
+
+            if (!b.invoke(k).data()) continue
+            var m = ""
+
+            while (true) {
+                m = b.invoke(k, m).order(1)
+                if (m == "") break
+
+                // (*this)(i,j) * B(k,m) - the mstring multiply
+                // fold (strtodC x strtodC)
+                val prod =
+                    strtodC(this.invoke(i, j).value()) *
+                        strtodC(b.invoke(k, m).value())
+
+                if (!c.invoke(i, m).data()) {
+                    // C(i,m) = (*this)(i,j) * B(k,m)
+                    c.invoke(i, m).setValue(fmtG(prod))
+                } else {
+                    // double x = (*this)(i,j)*B(k,m);
+                    // double y = (double)C(i,m) + x; C(i,m) = y;
+                    val x = prod
+                    val y = strtodC(c.invoke(i, m).value()) + x
+                    c.invoke(i, m).setValue(fmtG(y))
+                }
+
+//C(i,m)=1;
+//printf("C(%s,%s) = ", i.c_str(), m.c_str());
+//printf("C(%s,%s) + ", i.c_str(), m.c_str());
+//printf("This(%s,%s) * ", i.c_str(), j.c_str());
+//printf("B(%s,%s) -> ", k.c_str(), m.c_str());
+//printf("C=%s this=%s B=%s\n", (char *)C(i, m) , (char *)(*this)(i, j) ,(char *) B(k, m));
+//printf("C=%s this=%f \n", (char *)C(i, m) , ((double)(*this)(i, j) * (double)B(k, m)));
+            }
+        }
+    }
 }
 
 // -------------------------------------------------------------------------
@@ -319,13 +400,145 @@ internal fun GlobalRef.docCorrelate(B: GlobalRef, fcn: String, threshold: Double
     }
 }
 
-// double Cosine(global, global) - libmpscpp.cpp. Owner:
-// libmpscpp.cpp::Cosine, roster 85, batch 3 (the B3 coverage
-// finding disclosed at the B10 close; the BOTH-arm committed
-// order has not reached it). TODO-stub (h014, raised at the
-// unit-299 close).
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row 72):
+// libmpscpp.cpp::Cosine (62 LOC; the DOC twin Cosine.kt) - the
+// cosine document-similarity kernel over two ordered globals,
+// the unit-198 Sim1 sibling: the A-side XNEXT walk accumulates
+// totD (sum of squares) and the cross-products tot over the
+// B-side paired keys (the Data() probe gates the pairing),
+// then the B-side walk alone accumulates totQ; the return is
+// tot / sqrt(totD * totQ) with the zero guards. The seat keeps
+// the name Cosine (the ADJ23 cosineFaceZb binds it direct;
+// the InterpService cosineSvcZb stub RELEASED onto that face
+// this tranche).
+//
+// Consults (BASE-log rows hit-reuse/hit-adapt, nominal
+// 2026-11-28T00:00:00Z):
+//   h007 char_buffer - hit-reuse: the XNEXT-mutated key
+//     scratch rides the CharArray(STR_MAX) carrier (the
+//     Sim1/Dice walk shape); writeC/cStringOf folds.
+//   h013 dead_store - hit-reuse: the vendor x01[2]={1,0},
+//     A2[STR_MAX], bflg and the dummy strcpy(ttt,"") are dead;
+//     kept as this ledger note, not translated.
+//   h014 out_of_scope_call - hit-reuse: Mglobal XNEXT, the
+//     getGlobalC RETRIEVE/tpx idiom, globalDataC, strtodC and
+//     the GLOBAL_NOT_FOUND fail-throw ride their seats (the
+//     Sim1 precedent); kotlin.math.sqrt the numeric intrinsic.
+//   h017 naming - hit-reuse: Cosine keeps the vendor name at
+//     this seat; ttt/ctmp/btmp/tmp/tmp1/rslt/totD/totQ/tot/
+//     val/val1/i/j keep vendor names.
+//   h019 class_member_carrier - hit-reuse: the kernel is a
+//     two-global free member of the global class layout owner
+//     (roster 89), receivers explicit (the Dice precedent).
+//   h020 pointer_handle - hit-reuse: the B.ref in-place
+//     mutation across the walk renders in the local btmp
+//     copy (the val-receiver divergence, the Dice/Sim1
+//     precedent ledger).
+//   Dafny: EXEMPT (Mglobal walk side effect plus the strtod
+//     parse face; the family exemption, journal row).
+//
+// Vendor quirks kept (ledgered):
+//   - the trailing 0x01-pair strips read ctmp[j-2]/ctmp[j-1]
+//     and tmp[i-2]/tmp[i-1] with no length guard; quantized
+//     with the length>=2 guard (the Sim1 precedent).
+//   - the strncmp prefix tests compare the ORIGINAL A.ref/
+//     B.ref over the POST-STRIP i/j (kept exact).
+//   - kernel tpx checks throw GLOBAL_NOT_FOUND on every
+//     failed retrieve (kept exact; the face does not check).
 internal fun Cosine(A: GlobalRef, B: GlobalRef): Double {
-    TODO("stub: owner libmpscpp.cpp::Cosine (roster 85, batch 3)")
+    val ttt = CharArray(STR_MAX)
+    val rslt = CharArray(STR_MAX)
+
+    // the XNEXT-mutated key scratch (h007; the Sim1 walk shape)
+    val tmp = CharArray(STR_MAX)
+    writeC(tmp, A.ref)
+    var i = A.ref.length
+    var j = B.ref.length
+    val ctmp = B.ref
+
+    // trailing 0x01-pair strips (guard quantized, Sim1 precedent):
+    // ctmp's pair is length-only locally; tmp's pair rewrites
+    // the buffer endcap
+    if (j >= 2 && ctmp[j - 2] == '\u0001' && ctmp[j - 1] == '\u0001') {
+        j--
+    }
+    if (i >= 2 && tmp[i - 2] == '\u0001' && tmp[i - 1] == '\u0001') {
+        i--
+        tmp[i] = '\u0000'
+    }
+
+    var totD = 0.0
+    var totQ = 0.0
+    var tot = 0.0
+
+    // ---------------- A-side walk: totD and the cross tot ----------------
+    while (true) {
+        if (Mglobal(XNEXT, tmp, ttt, svPtr) == 0) break
+
+        val key = cStringOf(tmp) // the rewritten key
+
+        if (strncmpC(A.ref, key, i) != 0) break
+
+        // strcpy(tmp1,tmp); get_global(tmp1,rslt); if (!tpx) throw
+        val f = getGlobalC(key, rslt, svPtr)
+        if (f == 0) {
+            GlobalExceptionCode = GLOBAL_NOT_FOUND
+            throw MumpsGlobalException()
+        }
+        val v = strtodC(cStringOf(rslt)) // first operand
+        totD = totD + v * v
+
+        // strcpy(B.ref,ctmp); strcat(B.ref,&tmp[i]) on the local
+        // copy (the h020 divergence ledger above)
+        val bref = StringBuilder(ctmp)
+        if (key.length > i) bref.append(key.substring(i))
+        val btmp = bref.toString()
+
+        // if (!B.Data()) continue; - the globalDataC fold of
+        // the Data() member probe (the Dice fold)
+        if (globalDataC(btmp, svPtr) == 0) continue
+
+        // get_global(btmp,rslt); if (!tpx) throw
+        val g = getGlobalC(btmp, rslt, svPtr)
+        if (g == 0) {
+            GlobalExceptionCode = GLOBAL_NOT_FOUND
+            throw MumpsGlobalException()
+        }
+        val v1 = strtodC(cStringOf(rslt))
+
+        tot = tot + v * v1
+    }
+
+    if (tot == 0.0) return 0.0
+
+    // ---------------- B-side walk: totQ ----------------
+    // strcpy(B.ref,ctmp) - the restore the vendor performs on
+    // its MUTATED object member; ctmp is the local restored
+    // state (the h020 divergence ledger above)
+    val bkey = CharArray(STR_MAX)
+    writeC(bkey, ctmp)
+    while (true) {
+        if (Mglobal(XNEXT, bkey, ttt, svPtr) == 0) break
+
+        val key = cStringOf(bkey)
+
+        if (strncmpC(B.ref, key, j) != 0) break
+
+        val f = getGlobalC(key, rslt, svPtr)
+        if (f == 0) {
+            GlobalExceptionCode = GLOBAL_NOT_FOUND
+            throw MumpsGlobalException()
+        }
+
+        val v1 = strtodC(cStringOf(rslt))
+        totQ = totQ + v1 * v1
+    }
+
+    val denom = kotlin.math.sqrt(totD * totQ)
+
+    if (denom == 0.0) return 0.0
+
+    return tot / denom
 }
 
 // global-node carrier extensions: the global::Order / global::
@@ -471,15 +684,14 @@ internal fun mdh_spin_button_set_value(s: String, v: Double) {
 //     ScanAlnum.kt render), not here.
 
 // int sw(char *s, char *t, int ShowAlign, int ShowMatrix, int gap,
-// int mismatch, int match) - owner: libmpscpp.cpp::sw, roster 287
-// (batch 2, pending; the alignment engine behind unit 158). The
-// parameter names are the vendor's (the SmithWaterman caller passes
-// its five parsed values by position; the seat-name mismatch is
-// journaled at the unit-158 render). TODO-stub (h014).
-internal fun sw(s: String, t: String, showAlign: Int, showMatrix: Int,
-                gap: Int, mismatch: Int, match: Int): Int {
-    TODO("stub: owner libmpscpp.cpp::sw (roster 61, batch 2 - the old pin said roster 287, C-015)")
-}
+// int mismatch, int match) - owner: libmpscpp.cpp::sw.
+// RELEASED at the R4 tranche-3 row-34 render (Sw.kt, this
+// file's TODO stub REMOVED per the BifsZfcn stub-removal
+// precedent; the unit-158 SmithWaterman call site binds the
+// Sw.kt seat unchanged - same name, same package). The
+// parameter names are the vendor's (the SmithWaterman caller
+// passes its five parsed values by position; the seat-name
+// mismatch is journaled at the unit-158 render).
 
 // void _find(unsigned char * out, unsigned char * in,
 // unsigned char * key, unsigned char * begin) - owner:

@@ -114,11 +114,135 @@ internal fun hitRatioZb(): Double {
 // ------------------------------------------------------------------
 // pending-owner TODO seats (h014)
 
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row 28):
+// libmpscpp.cpp::EncodeHTML (21 LOC; the DOC twin
+// EncodeHTML.kt) - the char* URL percent-encoder seat (the
+// mstring forwarder encodeHtmlM above delegates here).
+// Spaces become plus; every other non-alphanumeric byte
+// percent-encodes as "%" + %2X.
+//
+// Consults (BASE-log rows hit-reuse/hit-adapt, nominal
+// 2026-11-28T00:00:00Z):
+//   h007 char_buffer - hit-adapt: the DOC twin kept the static
+//     v1d[STR_MAX] scratch and did in-place strmove/strcat
+//     surgery; this arm rebuilds the observable output as a
+//     fresh String pass (the h008 fresh-fold precedent; no
+//     cross-call residue, the DOC twin's own aliasing note).
+//   h008 static_scratch - hit-reuse: static v1d folds to the
+//     local carrier (no caller aliases the buffer).
+//   h009 format_string - hit-reuse: sprintf("%2X") via
+//     String.format Locale.US, width 2 right-justified (the
+//     leading-space quirk for single hex digits kept: 0x01
+//     encodes as "% 1").
+//   h012 unsigned_byte_domain - hit-reuse: the C char
+//     sign-extension quirk kept - a byte >= 0x80 sign-extends
+//     and the 2-wide hex of the negative int widens to 8
+//     digits (0x80 -> "%FFFFFF80"), byte-domain per the DOC
+//     twin derivation.
+//   h013 dead_store - hit-reuse: mstring tmp is the return
+//     fold only.
+//   h014 out_of_scope_call - hit-reuse: isalnum is the C
+//     locale ASCII domain (local helper); no other callees.
+//   Dafny: EXEMPT (the %2X format face; the sscanf/sprintf
+//     family exemption, journal row).
+//
+// Vendor quirks kept (ledgered):
+//   - the strmove(t2,&v1d[1]) / strmove(&v1d[1],t2) pair
+//     preserves v1d[0] UNTOUCHED forever (the vendor never
+//     encodes the first byte - observable when the caller
+//     passes a caret-headed global name; kept exact, the DOC
+//     twin kept the same surgery).
+//   - i=i+2 advances past the 3-char token only (loop i++
+//     adds the third); the sign-extended 9-char tokens get
+//     their hex digits RESCANNED by the vendor (alnum, no-op)
+//     - the rebuild folds the same observable.
 private fun encodeHtmlC(s: String): String {
-    TODO("stub: owner libmpscpp.cpp::EncodeHTML (roster 5, batch 1 - the old pin said roster 26, C-015)")
+    if (s.isEmpty()) return "" // strcpy(v1d,"") - empty in, empty out
+    val sb = StringBuilder()
+    // v1d[0] is never re-encoded (the strmove(&v1d[1]) quirk)
+    sb.append(s[0])
+    for (x in 1 until s.length) {
+        val c = s[x]
+        if (c == ' ') {
+            sb.append('+') // if (v1d[i]==' ') v1d[i]='+';
+        } else if (!(c in 'a'..'z' || c in 'A'..'Z' || c in '0'..'9')) {
+            // sprintf(t1,"%%%2X",v1d[i]) - the C char sign-extends
+            val signed = if (c.code > 127) c.code - 256 else c.code
+            sb.append('%')
+            sb.append(String.format(java.util.Locale.US, "%2X", signed))
+        } else {
+            sb.append(c)
+        }
+    }
+    return sb.toString()
 }
+// R4 stub-completion (2026-11-28, R4 tranche 3, roster row 58):
+// libmpscpp.cpp::KiLL (22 LOC; the DOC twin KiLL.kt) - the
+// unit deletes a global and all siblings sharing its first k
+// bytes: keyfix, the trailing SOH-pair strip, the GKILL of
+// the node itself, then the XNEXT sibling sweep killing every
+// prefixed key while the walk stays inside the family.
+//
+// Consults (BASE-log rows hit-reuse/hit-adapt, nominal
+// 2026-11-28T00:00:00Z):
+//   h007 char_buffer - hit-reuse: the key rides the
+//     NUL-terminated CharArray carrier (keyfixC rewrites it
+//     in place; Mglobal XNEXT mutates the scratch forward -
+//     the btreeX carrier contract); tmp14/tmp15 the STR_MAX
+//     working buffers (writeC/cStringOf/strlenC folds).
+//   h013 dead_store - hit-reuse: unsigned char tmp14[STR_MAX],
+//     tmp15[STR_MAX], int _k,_j are the vendor declarations;
+//     _j is read each sweep pass, _k once - kept in shape.
+//   h014 out_of_scope_call - hit-reuse: keyfixC, Mglobal
+//     GKILL/XNEXT and strncmpC ride their seats
+//     (BothCRuntime); the vendor loop shape kept verbatim (no
+//     helper refactoring).
+//   h017 naming - hit-reuse: the seat keeps killC (the
+//     Misc6:510 caller binding); gtmp/tmp14/tmp15/_k/_j keep
+//     vendor names in the record.
+//   Dafny: EXEMPT (Mglobal kill/order walk side effect; the
+//     family exemption, journal row).
+//
+// Vendor quirks kept (ledgered):
+//   - when the key ends in two delimiter bytes (value 1), only
+//     the LAST of the two is set to NUL and k is decremented
+//     after the index expression evaluates (the vendor
+//     gtmp[k-- -1]=0 uses the pre-decrement k; kept exact).
+//   - the strip reads gtmp[k-2]/gtmp[k-1] with no length
+//     guard (a 1-byte key reads out of bounds in the vendor,
+//     UB); quantized with the length>=2 guard, divergence
+//     journaled (the KiLL DOC-twin quantization precedent).
+//   - the sweep loop keeps the vendor break-continue shape:
+//     the FIRST out-of-family or XNEXT-0 pass breaks.
 private fun killC(ref: String, sv: Msv) {
-    TODO("stub: owner libmpscpp.cpp::KiLL (roster 37, batch 2 - the old pin said roster 59, C-015)")
+    val gtmp = CharArray(STR_MAX)
+    val tmp15 = CharArray(STR_MAX)
+    writeC(gtmp, ref)
+
+    keyfixC(gtmp)
+    var k = strlenC(gtmp)
+
+    // if (gtmp[k-1]==1 && gtmp[k-2]==1) gtmp[k-- -1]=0;
+    if (k >= 2 && gtmp[k - 1] == '\u0001' && gtmp[k - 2] == '\u0001') {
+        gtmp[k - 1] = '\u0000'
+        k--
+    }
+
+    // strmove(tmp14, gtmp); - the family-prefix snapshot
+    val tmp14 = cStringOf(gtmp.copyOf())
+
+    Mglobal(GKILL, gtmp, tmp15, sv)
+
+    while (true) {
+        val j = Mglobal(XNEXT, gtmp, tmp15, sv)
+
+        if (j != 0 && strncmpC(tmp14, cStringOf(gtmp), k) == 0) {
+            Mglobal(GKILL, gtmp, tmp15, sv)
+            continue
+        }
+
+        break
+    }
 }
 private fun mergeSvZb(a: CharArray, b: CharArray, sv: Msv): Int {
     TODO("stub: owner interp-sysfunc.cpp::Merge (roster 237, batch 8 - RELEASED at the unit-237 Merge.kt render; this private face keeps its seat per the per-TU note; the old pin said roster 211, C-015)")
