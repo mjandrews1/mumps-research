@@ -12247,3 +12247,44 @@ T3 5/9/10/11/12; T4 43/47/50; T5 42/49/51/86/89/201; T6
 3/7/13/22/27/28/37; T7 17/34/36). Next per the close plan: R2 (DAF
 no-render part 1, rows 4/8/14/21/25/30/31/32/35/38/39/40/63/65/69).
 
+R2 tranche 1 (C-020 erratum render-close, DAF no-render part 1):
+four residue rows released, gate-clean (whole-arm kotlinc, 0
+errors). All four are comment-only ledger seats (the
+CompilerFcninitMisc unit-155 / CompilerKillMisc unit-218
+precedent: banner not replicated, includes/macros/prototypes
+mapped to standing owners, no Kotlin emitted - the model bag is
+empty of callable surface). No smoke surface (nothing callable).
+
+Rows released:
+- Row 32 CompilerCopyrightNoticeMisc.kt:
+  compiler-copyright-notice.c::<misc> (29 LOC): GPL banner + May
+  26 2024 date + stdio.h/time.h/compiler-macros.h. The sibling
+  function copyright_notice is roster unit 47, already RELEASED
+  at CompilerCopyrightNotice.kt. time.h resolves through that
+  render's row-3 ctime precedent (SimpleDateFormat/Date).
+- Row 30 CompilerIfMisc.kt: compiler-if.c::<misc> (30 LOC):
+  banner + May 5 2024 + the four-include set. if_code is roster
+  unit 40, already RELEASED at CompilerIfCode.kt.
+- Row 31 CompilerOpenMisc.kt: compiler-open.c::<misc> (30 LOC):
+  banner + May 6 2024 + the same four-include set (only the date
+  line differs, the unit-218 note). mumps_open is roster unit
+  241, already RELEASED at MumpsOpen.kt.
+- Row 25 LibmpsrdbmsHMisc.kt:
+  include/mumpsc/libmpsrdbms.h::<misc> (18 LOC): RDBMSLIB_H
+  guard + the eight arg-prepend macros (SELECT/PRINT/UNION/
+  PROJECT/SUBTRACT/INTERSECT/JOIN) + the eight prototypes.
+  Macro ledger: the family has NO DAF caller (the SELECT-style
+  surface reaches DAF only via _select, InterpSelectMisc.kt
+  row 284, and sql, InterpSql.kt row 126 - neither consumes the
+  header macros). Prototype ledger: the eight names plus
+  TablePrint point at the rdbms-if.c function family (NOT roster
+  units; the rdbms-if.c residue and sql are already rendered -
+  RdbmsIfMisc.kt row 116, InterpSql.kt row 126). Comment-only
+  disposition, the RdbmsConfigD precedent.
+
+R2 progress: 4 of 15 rows (32, 30, 31, 25). Remaining 11:
+4 numSetup.h (212 LOC), 8 interp-sysfunc (111), 14 interp-interp
+(67), 21 mumps.cpp (58), 35 TreePrint (116), 38 arith.h (47),
+39 interp-lock (97), 40 btree.h (215), 63 global::Extract, 65
+interp-parse.cpp::patrn (71), 69 compiler-sys1.c::patrn (127).
+
