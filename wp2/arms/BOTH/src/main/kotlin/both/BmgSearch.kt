@@ -74,18 +74,76 @@ internal object BmgData {
     var patlen = 0 // int bmg_patlen
     var nsuccess = 0 // int bmg_nsuccess
     val pattern = CharArray(BMG_PATSIZE) // char bmg_pattern[PATSIZE]
+    var lineBuf: CharArray? = null // char *s carrier fold (the
+    // gotamatch char* seat has no buffer parameter: the caller's
+    // buffer rides this file-scope slot, stored at bmg_search
+    // entry - the DafBmgState.lineBuf precedent, R4T1)
 }
 
 // char *gotamatch(s, pos, action) - owner: interp-bmgsubs.c::
-// gotamatch, roster 180 (batch 1, pending in this arm). The C
-// signature is (char *s, int pos, int (*action)()); the NULL return
-// folds to -1 at the seat. TODO-stub (h014).
+// gotamatch (roster 17, batch 1; the old pin said roster 180, a
+// rank number, C-015).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 1, roster row 17):
+// interp-bmgsubs.c::gotamatch (24 LOC, interp-bmgsubs.c:347): the
+// Boyer-Moore line relay: copies the line at s INCLUDING the NL
+// byte into the static result, counts the relay (nsuccess++ on
+// EVERY call), then hands (result, pos) to the action callback -
+// the non-zero action return advances s past the NL, the zero
+// return folds the C NULL onto -1 at the seat.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log row 56
+// hit-adapt (static char result[BUFSIZE] folds onto the
+// StringBuilder staging with no fixed bound - the DAF
+// BmgSearch.kt gotamatchD precedent); rows 81/18 hit-reuse (the
+// char *s walks the caller's buffer by index through the
+// BmgData.lineBuf carrier stored at bmg_search entry - the
+// DafBmgState.lineBuf fold; the DAF twin passes an IntArray,
+// this arm's action seat is (String, Int) - the vendor
+// char* result maps directly onto the String payload, closer
+// to the vendor shape); row 37 hit-reuse (the int (*action)()
+// fold rides the lambda seat of the bmg_search render).
+// Vendor quirks kept: (1) the do-while copies the line INCLUDING
+// the NL byte and the action receives it (a trailing newline in
+// the callback payload - verbatim); (2) the action==NULL arm
+// (printf("%s", result); return s;) serves C-only callers - the
+// roster action type is non-null, so the arm renders comment-only
+// (the documented-divergence discipline); (3) nsuccess counts
+// EVERY relay call, not just action-confirmed hits - verbatim.
+// Dafny: EXEMPT (buffer relay over the caller carrier; journal
+// row).
 internal fun gotamatch(
     s: Int,
     pos: Int,
     action: (String, Int) -> Int,
 ): Int {
-    TODO("stub: owner interp-bmgsubs.c::gotamatch (roster 17, batch 1 - the old pin said roster 180, a rank number, C-015)")
+
+    val buf = BmgData.lineBuf!! // char *s (the carrier fold)
+
+    BmgData.nsuccess++ // nsuccess++
+
+    // static char result[BUFSIZE]; register char *r = result;
+    val r = StringBuilder()
+
+    // do { *r++ = *s; } while (*s++ != NL);  *r = 0;
+    var p = s
+    while (true) {
+        r.append(buf[p]) // *r++ = *s;
+        val wasNL = buf[p] == BMG_NL
+        p++ // *s++
+        if (wasNL) break
+    }
+
+    // *r = 0; (the StringBuilder carries the bound)
+    val result = r.toString()
+
+    // if (action == NULL) { printf("%s", result); return(s); }
+    // - the C-only arm folds comment-only (the roster action type
+    // is non-null; no BOTH caller passes null)
+
+    // else if (action(result, pos)) return(s); else return(NULL);
+    val rc = action(result, pos)
+
+    return if (rc != 0) p else -1
 }
 
 internal fun bmg_search(
@@ -98,6 +156,8 @@ internal fun bmg_search(
     var k: Int
     var s: Int
     val last_byte = buffer[buflen - 1] // char last_byte
+    BmgData.lineBuf = buffer // the gotamatch char* s carrier,
+    // stored at entry (the DafBmgState.lineBuf fold, R4T1)
 
     BmgData.nsuccess = 0
 

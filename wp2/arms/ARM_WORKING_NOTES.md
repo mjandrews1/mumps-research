@@ -12712,3 +12712,86 @@ AUDIT FLAG unchanged: row 18 Extract2 (compiler-parse.c::
 Extract2 :2082) probable name-adjacent false-clear vs Extract2a
 :2115; extract2Daf stays a RAISED roster-b1 relay.
 
+
+R4 tranche 1 closed 7 of 51 rows, all in BOTH Interpret.kt and
+BmgSearch.kt (2 files, +517/-9). Whole-arm kotlinc gate exit 0
+(172 files, 0 errors). Rows:
+
+- 5 interp-sym.cpp::_SymFree: symFreeZb (35 LOC,
+  interp-sym.cpp:876; DAF twin SymFree.kt). sv.start chain walk,
+  the _Sym==0 whole-chain free without relay, the
+  exec+OrigName store relay via sym_(0, OrigName, cbuf, sv),
+  _Sym-- then the underflow println + sigint(100) return 0.
+- 9 interp-sysfunc.cpp::DirectRead: directReadZb (31 LOC; DAF
+  twin DirectRead.kt). io!=5 arm over the h020 sv.in_file
+  RandomAccessFile seat (null-reader fold of the never-true
+  fstat==1 bad-file test; EOF to[0]=NUL return 0); io==5 console
+  arm over sttyRaw/sttyRawOff (the raised platform seats - the
+  DAF sttyDaf seat raises the same way) with the vendor no-EOF
+  store quirk kept (to[0] stores uFFFF at stream end, return 1).
+  CARRIER: the stub face has no sv parameter and Interpret may
+  run on a caller Msv (LibmpscppMisc6 passes its own sv), so the
+  vendor file-scope svPtr folds onto a file-private
+  directReadSvZb assigned at Interpret entry - the call is
+  synchronous inside the owning frame so the innermost
+  assignment is the active sv (DAF DafInterpState.svPtr
+  singleton precedent, scoped per frame).
+- 13 interp-arith.cpp::numcomp: numcompZb (49 LOC,
+  interp-arith.cpp:980; DAF twin Numcomp.kt). float path via
+  floatstringC (Modulo.kt) + strtodC (BothNumRuntime.kt), int
+  path via a file-private atollTruncZb truncating parse (the C
+  int wrap reproduced by toInt()).
+- 17 interp-bmgsubs.c::gotamatch: gotamatch (24 LOC,
+  interp-bmgsubs.c:347; DAF twin BmgSearch.kt gotamatchD). Line
+  relay incl. the NL byte, nsuccess++ on every relay, NULL folds
+  to -1; the action==NULL arm renders comment-only (roster
+  action type non-null). CARRIER: the char s seat has no buffer
+  parameter - BmgData gains a lineBuf carrier stored at
+  bmg_search entry (the DafBmgState.lineBuf fold). The BOTH
+  action seat is (String, Int), closer to the vendor char
+  result shape than the DAF IntArray twin.
+- 37 interp-parse.cpp::prnterr: prnterrZb
+  (interp-parse.cpp:1660; DAF twin Prnterr.kt). pd1 walk with
+  the PS=32000 size guard, the vendor off-by-one LN break, the
+  double walk-back, NOERR print-suppression only, the E1..E37
+  table verbatim (no case 28; case 12 interpolates sv.ErrChar;
+  case 27 spelled u0024 - the Kotlin dollar-escape lesson).
+- 47 interp-parse.cpp::getstr2: getstr2Zb (23 LOC; DAF twin
+  Getstr2.kt). STR_MAX cap loop over the h020 in_file table
+  (lun!=5) or the stored console reader (lun==5, bound once -
+  the Input.kt smoke-found fold); dead newline arm, tab no-op,
+  >127/<32 blanking kept verbatim; area[STR_MAX] guard.
+- 79 compiler-sys1.c::readf_ (SAME-SEAT claim, roster row 103
+  interp-parse.cpp::readf_): readf_Zb (55 LOC body; DAF twin
+  Readf.kt). NAME-TWIN ADJUDICATION per the DAF Readf.kt
+  precedent: the vendor tree has two readf_ units
+  (compiler-sys1.c:418 FILE*-param compiler loader;
+  interp-parse.cpp:1518 the (zd, pd1org, svPtr) ZLOAD loader);
+  the Interpret.kt call site passes (filename-buffer, sv.iorg,
+  sv), so the seat binds the interp-parse body and claims BOTH
+  rows 79 and 103 the way the DAF re-audit mapped its two rows
+  onto the one readfD seat. Backslash continuation, >127 fold,
+  the while(k=getc()) trim loop, pd1len = i-1, double NUL
+  terminator, symlen overflow via errorMessage - all kept.
+
+Smoke (~/b4/smoke, reflection over the file-private faces +
+direct calls for the internal faces): prnterr banner/E12/ErrChar
+line walk; symFree layer pop incl. the relay; readf_ file load
+(pd1 packing, pd1len, NUL terminators); gotamatch relay, NULL
+fold, nsuccess count, and the bmg_search store-at-entry; numcomp
+float/int/sign/atoll-wrap arms; directRead file arm, EOF arm,
+unopened-file arm; getstr2 line read incl. the tab fold and the
+unopened-lun arm. R4T1 SMOKE OK.
+
+Sandbox: environment reset wiped ~/b4 mid-tranche (13th reset);
+rebuilt per the rebuild recipe at master (repo zip, vendor.tgz
+sha 621deb25 verified, JDK17 corretto, kotlinc 2.1.20), the
+pre-reset edits re-applied from the transcript and re-verified.
+Mirror: server/Mac byte-equality verified by md5 for both files
+(f4aea38f47f3aa025e84e3a00a09a121 Interpret.kt,
+9885c570f8edf331138dfb92f6992e21 BmgSearch.kt), no tabs.
+
+Audit flag unchanged: row 18 Extract2 probable name-adjacent
+false-clear vs Extract2a (extract2Daf stays a RAISED roster-b1
+relay). Dafny: all seven EXEMPT, journal rows.
+

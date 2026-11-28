@@ -40,25 +40,310 @@ private const val IP_RETRIEVE = 0 // defines.h:83 RETRIEVE
 private const val IP_SymStore = 0 // defines.h:43 SymStore
 private const val IP_SymRetrieve = 1 // defines.h:44 SymRetrieve
 
+// R4T1 file-scope carrier folds:
+// char *s of gotamatch rides BmgData.lineBuf (BmgSearch.kt); the
+// DirectRead svPtr seat: the stub face is bound at the call sites
+// without an sv parameter (the vendor reads the file-scope
+// svPtr->io/in_file globals), and Interpret may run on a caller
+// Msv (LibmpscppMisc6 passes its own sv) - the carrier is
+// assigned at Interpret entry; directReadZb is called
+// synchronously inside the Interpret frame that owns it, so the
+// innermost assignment is always the active sv (the DAF
+// DafInterpState.svPtr singleton precedent, scoped per frame).
+private var directReadSvZb: Msv? = null
+
+// getstr2 lun==5 console reader: bound ONCE and stored (a
+// per-call wrapper would swallow the stream into its buffer and
+// EOF the reread loop - the Input.kt smoke-found fold, DAF
+// getstr2Daf precedent).
+private var consoleReaderG2Zb: java.io.Reader? = null
+
 // Face stubs, file-private (h014 owner pins; cross-TU non-render riders):
 
 // short getstr2(short, unsigned char[], MSV*) - the declared-in-
 // prologue interp-interp.cpp:91 unit-local reader (init.mps
 // pending owner parse; readf_/readseq family).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 1, roster row 47):
+// interp-parse.cpp::getstr2 (23 LOC, interp-parse.cpp::1518-area
+// reader; the DAF twin Getstr2.kt): the interpreter READ line
+// reader: the in_file[lun] getc loop with the STR_MAX line cap,
+// the LINEFEED cut, the >127 and <32 blanking, the CR/LF skip and
+// the trailing area[STR_MAX] restricted-length NUL.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log row 2
+// family hit-adapt (FILE *in_file[] rides the h020 RandomAccessFile
+// table of the Msv carrier; getc becomes RandomAccessFile.read
+// with the C EOF -1 contract; the lun==5 console bind ASSIGNS the
+// stored consoleReaderG2Zb seat once - a per-call wrapper would
+// swallow the stream into its buffer and EOF the reread loop, the
+// Input.kt smoke-found fold); rows 81/56 hit-adapt (the unsigned
+// char area[] out-param keeps the CharArray carrier of the call
+// site - sv.pd1; the sdlim copy-back stays with the caller).
+// H-quantization: the caller scratch is the sv.pd1 carrier (32001
+// wide), so the vendor area[STR_MAX] write (one past the cap
+// index) lands in-bounds here - the DAF guard kept as a
+// belt-and-braces size test, disclosed.
+// Vendor quirks kept: (1) the post-LINEFEED '\n' test is dead
+// (LINEFEED caught it first) - the '\n' arm of the skip cascade
+// kept verbatim per the dead-code discipline; (2) the '\t'
+// self-assignment no-op kept verbatim; (3) svPtr stays a live
+// parameter only through the in_file table.
+// Dafny: EXEMPT (IO-bound; journal row).
 private fun getstr2Zb(lun: Int, area: CharArray, sv: Msv): Int {
-    TODO("stub: owner interp-interp.cpp::getstr2 (prologue-local reader)")
+
+    var i = 0
+    var chr: Int // short int chr (widened to the Int read domain)
+
+    // if (lun == 5) svPtr->in_file[lun] = stdin
+    if (lun == 5 && consoleReaderG2Zb == null) {
+        // reflection seat (the Getstr1 stdinReaderG1Zb precedent:
+        // FileDescriptor.in spelled without the keyword-shaped
+        // member access, h017)
+        val stdFd = java.io.FileDescriptor::class.java
+            .getField("in").get(null) as java.io.FileDescriptor
+        consoleReaderG2Zb =
+            java.io.BufferedReader(java.io.InputStreamReader(
+                java.io.FileInputStream(stdFd)))
+    }
+
+    val rdr: java.io.Reader? = if (lun == 5) consoleReaderG2Zb else null
+    val raf: java.io.RandomAccessFile? =
+        if (lun != 5) sv.in_file[lun] else null
+
+    // fgetc(svPtr->in_file[lun]) - the null stream is the
+    // unopened-file observable (the DirectRead fold)
+    if (lun != 5 && raf == null) {
+        area[0] = '\u0000'
+        return -1
+    }
+
+    while (i < STR_MAX) { // for (i = 0; i < STR_MAX; i++)
+
+        chr = rdr?.read() ?: raf!!.read()
+
+        if (chr == -1) { // if (chr == EOF)
+            area[0] = '\u0000'
+            return -1
+        }
+
+        area[i] = chr.toChar()
+
+        if (area[i] == LINEFEED) { // if (area[i] == LINEFEED)
+            area[i] = '\u0000'
+            return i
+        }
+
+        if (area[i] > Char(127)) area[i] = ' '
+
+        if (area[i] == '\n') i-- // dead arm (LINEFEED above), kept
+        else if (area[i] == '\r') i--
+        else if (area[i] == Char(9)) area[i] = Char(9) // vendor no-op
+        else if (area[i] < Char(32)) area[i] = ' '
+
+        i++
+    }
+
+    if (STR_MAX < area.size) area[STR_MAX] = '\u0000'
+    return -1 // restricted length
 }
 
 // void readf_(unsigned char[], short, MSV*) - the file-load
 // rider (InterpHMisc ledger: compiler-sys1.c readf_ roster b4).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 1, roster row 79;
+// SAME-SEAT claim for roster row 103, interp-parse.cpp::readf_):
+// compiler-sys1.c::readf_ (55 LOC body rendered: the NAME-TWIN
+// adjudication of the DAF Readf.kt precedent - the vendor tree
+// has two readf_ units (compiler-sys1.c:418, the FILE*-param
+// compiler loader, and interp-parse.cpp:1518, the
+// (zd, pd1org, svPtr) interpreter ZLOAD loader); the call site
+// at Interpret.kt (ZBREAK/ZLOAD area) passes (filename-buffer,
+// sv.iorg, sv), so the seat binds the interp-parse.cpp body;
+// the DAF re-audit mapped BOTH rows 79 and 103 onto the one
+// Readf.kt readfD seat - this seat claims both rows the same
+// way, and the audit CSV row-103 note is the C-018
+// name-matcher residue).
+// The body: streams a MUMPS source file into pd1 from the pd1org
+// offset, folding backslash line continuations, mapping >127
+// bytes to spaces, and trimming CR/TAB runs after a continuation.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log row 2 family
+// hit-adapt (FILE* fopen/getc/fclose -> a java.io Reader seat
+// read through a buffered wrapper; getc returns the Int char
+// code, -1 at EOF exactly like the vendor contract); rows 69/2
+// hit-reuse (the printf input-error diagnostic on stdout; the
+// sigint seat); row 30 family (the FILE open failure folds onto
+// the NUL write + bare return exactly as vendor); row 10 (the
+// nested getc-loops of the continuation trim render as their
+// break/continue structure); row 46 hit-adapt (the buggy-looking
+// vendor getc-truncation points kept verbatim; no fix applied -
+// documented divergence ledger: vendor quirks are not repaired on
+// any arm); rows 81/56 hit-adapt (the zd filename buffer and the
+// pd1 program buffer ride the CharArray carriers; CurrentFile is
+// the stateVector.h:96 seat on Msv).
+// Vendor quirks kept: (1) the l = j local is dead after its
+// assignment (h013 dead local, kept); (2) the while (k=getc())
+// continuation-idiom loop only breaks on k<1; (3) pd1len is
+// written i - 1 (one short of the NUL - vendor arithmetic kept);
+// (4) the final errorMessage after the symlen test has no
+// return (vendor falls off the void); (5) the svPtr->pd1[i+1]=0
+// double terminator kept.
+// Dafny: EXEMPT (stream-bound loader; journal row).
 private fun readf_Zb(zd: CharArray, pd1org: Int, sv: Msv) {
-    TODO("stub: owner compiler-sys1.c::readf_ (roster 78, batch 3 - the old pin said roster b4, C-015)")
+
+    var i: Int
+    var k: Int
+    val l: Int // the vendor dead local (h013, kept)
+
+    val j = pd1org
+    // strcpy(svPtr->CurrentFile, zd)
+    var ci = 0
+    while (zd[ci] != '\u0000') {
+        sv.CurrentFile[ci] = zd[ci]
+        ci++
+    }
+    sv.CurrentFile[ci] = '\u0000'
+
+    val infile = java.io.File(cStringOf(zd)) // fopen(zd, "r")
+    if (!infile.canRead()) {
+        zd[0] = '\u0000' // infile == NULL
+        return
+    }
+    val reader = infile.bufferedReader()
+
+    l = j
+
+    i = j
+    while (i < sv.symlen) {
+        k = reader.read() // getc
+
+        if (k > 127) k = 32 // >127 maps to space
+
+        if (k == '\\'.code) { // \\ at the end of line is continuation
+            k = reader.read()
+
+            if (k < 1) {
+                print("\n*** Input error in readf_()\n")
+                sigint(100)
+            }
+
+            if (k == LINEFEED.code) {
+                while (reader.read().also { k = it } != 0) { // while (k=getc())
+                    if (k == ' '.code || k == 9) continue
+                    if (k == '\r'.code) continue
+                    if (k < 1) break
+                    if (k > 0) sv.pd1[i] = k.toChar()
+                    break
+                }
+            } else {
+                sv.pd1[i++] = '\\'
+                sv.pd1[i] = k.toChar()
+                i++
+                continue
+            }
+        }
+
+        if (k == CRTN.code || k == CTRLZ.code) {
+            i--
+        } else {
+            if (k > 0) sv.pd1[i] = k.toChar()
+        }
+
+        if (k == LINEFEED.code) {
+            sv.pd1[i] = '\u0000'
+            i++ // the for-loop increment
+            continue
+        }
+
+        if (k < 1) { // EOF
+            reader.close() // fclose
+            sv.pd1[i] = '\u0000'
+            sv.pd1[i + 1] = '\u0000'
+            sv.pd1len = (i - 1).toLong()
+            return
+        }
+
+        i++
+    }
+
+    if (i >= sv.symlen) {
+        errorMessage(
+            "Interpreter cache overflow\n*** Increase ibuf in configure",
+            sv.LineNumber)
+    }
 }
 
 // int DirectRead(int, unsigned char*) - the READ * direct-mode
 // reader (interp-interp.cpp:95 face; reader family pin).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 1, roster row 9):
+// interp-sysfunc.cpp::DirectRead (31 LOC; the DAF twin
+// DirectRead.kt): the single-character READ arm. The io!=5
+// branch fstats the in_file handle (the bad-file test) and
+// fgetcs one character; the io==5 console branch distinguishes
+// terminal / FIFO / regular file via st_mode and reads a raw
+// getchar with the stty echo/raw toggles.
+// H-001 OS quantizations (the unit-170/TimeOut_getstr1 area
+// precedent): fstat(fileno(...)) has no JVM carrier - the
+// bad-file arm folds onto the null test of the h020
+// sv.in_file RandomAccessFile seat (a handle without a file is
+// the unopened-file observable); stty has the sttyRaw/sttyRawOff
+// platform seats of BothStubs.kt (raised platform stubs - the
+// DAF sttyDaf seat raises the same way; the console arm raises
+// until the platform seat lands, disclosed); the
+// S_ISCHR/S_ISFIFO/S_ISREG trichotomy of the console branch is
+// not observable through a java.io stream - the terminal arm
+// (S_ISCHR) is the folded behavior for the console, and the FIFO
+// arm (return 0) is carried by the read() == -1 EOF test,
+// disclosed.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log row 2
+// family hit-reuse (System.in the console read carrier, the
+// TimeOut_getstr1 precedent); rows 81/56 hit-adapt (the unsigned
+// char *to out-param keeps the CharArray(1) carrier of the call
+// sites; the svPtr the vendor reads as a file-scope global rides
+// the directReadSvZb carrier assigned at Interpret entry - the
+// call is synchronous inside the owning frame).
+// Vendor quirks kept: (1) the branch test reads the GLOBAL
+// svPtr->io while the read uses the in_ argument (the call sites
+// pass sv.io so the two are the same value - kept verbatim);
+// (2) the fstat(...) == 1 bad-file test can never fire on POSIX
+// - the null-reader fold models the intended unopened-file arm;
+// (3) the console arm stores k WITHOUT an EOF test (a getchar()
+// at EOF stores (char)-1 and returns 1) - kept verbatim: to[0]
+// receives '\uFFFF' at stream end and the return is 1, disclosed;
+// (4) the regular-file arm of the console branch returns 0
+// WITHOUT clearing *to at EOF - the fold shares the EOF test of
+// the non-console arm (to[0]=0), disclosed as the io==5
+// quantization note.
+// Dafny: EXEMPT (IO-bound; journal row).
 private fun directReadZb(io: Int, i: CharArray): Int {
-    TODO("stub: owner interp-io DirectRead (non-roster reader)")
+
+    val sv = directReadSvZb
+        ?: throw IllegalStateException("DirectRead outside Interpret frame")
+
+    if (sv.io != 5) {
+
+        // fstat(fileno(svPtr->in_file[in]), &buf) == 1 - bad file
+        val raf = sv.in_file[io] ?: run {
+            i[0] = '\u0000'
+            return 0
+        }
+
+        val k = raf.read() // k = fgetc(svPtr->in_file[in])
+        if (k == -1) { // if (k == EOF)
+            i[0] = '\u0000'
+            return 0
+        }
+        i[0] = k.toChar()
+        return 1
+    }
+
+    // io == 5: the console arm. fstat/S_ISCHR: stdin is a
+    // terminal (the folded console behavior)
+    sttyRaw() // system("stty -echo raw")
+    val k = System.`in`.read() // k = getchar()
+    sttyRawOff() // system("stty echo -raw")
+    i[0] = k.toChar() // *to = k (no EOF test on this arm)
+    return 1
 }
 
 // char* makeLock(char*, char*, char*, char, char*) - libmpscpp
@@ -72,23 +357,284 @@ private fun makeLockZb(
 // void prnterr(int, MSV*, int) - interp.h:99; non-unit
 // provenance (the interpreter error-print family; InterpHMisc
 // ledger pin).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 1, roster row 37):
+// interp-parse.cpp::prnterr (interp-parse.cpp:1660; the DAF twin
+// Prnterr.kt): the interpreter parse-error printer: the pd1
+// walk locates the error line (counting the NUL line separators
+// up to pd1cur, then walking back to the line start), sets
+// LineNumber, and - unless NOERR is set - prints the
+// "*** in or near line" banner with the source line and the
+// E-number tag followed by the error-text switch (E1..E37, the
+// ErrChar interpolation of E12, the Unknown-error default).
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log row 2
+// family hit-reuse (fprintf(stderr,...) -> System.err.print
+// with the message text VERBATIM, the Getstr1 diagnostics
+// precedent); rows 81/56 hit-adapt (the pd1 program buffer and
+// its NUL line separators ride the sv.pd1 CharArray; the
+// &pd1[nx+1] line cut renders as the cstringAtZb slice; the
+// banner keeps the vendor \n\n prefix); row 54 hit-reuse (the
+// PS program-space bound = 32000; the BOTH pd1 carrier is
+// 32001 wide so the walk carries the size guard as the
+// H-quantization, disclosed).
+// Vendor quirks kept: (1) the first walk counts LN over the
+// FULL pd1 up to pd1cur but breaks AFTER incrementing on the
+// n > pd1cur test (an off-by-one the vendor carries - kept);
+// (2) the walk-back loop leaves nx ON a NUL or at 0, and the
+// second walk-back (nx>1) repeats once more - the double-walk
+// is the vendor line-start heuristic, kept verbatim; (3) NOERR
+// suppresses only the printing (LineNumber is still set); (4)
+// the switch has NO case 28 (the vendor skips 28 - 27 then 29,
+// kept); (5) case 12 interpolates sv.ErrChar.
+// Dafny: EXEMPT (diagnostic printer; journal row).
+private const val PS_PRNTERR_ZB = 32000 // #define PS (program space)
+
+private fun cstringAtZb(buf: CharArray, off: Int): String {
+    val sb = StringBuilder()
+    var q = off
+    while (q < buf.size && buf[q] != '\u0000') {
+        sb.append(buf[q])
+        q++
+    }
+    return sb.toString()
+}
+
 private fun prnterrZb(ernbr: Int, sv: Msv, pd1cur: Int) {
-    TODO("stub: owner interp-prnterr (non-unit error-print family)")
+
+    var n = 1
+    var nx = 1
+    var LN = 1
+
+    // for (n=1; n<PS; n++) { if (!pd1[n]) LN++;
+    //      if (n > pd1cur) break; }
+    // H-quantization: the walk carries the size guard
+    while (n < PS_PRNTERR_ZB && n < sv.pd1.size) {
+        if (sv.pd1[n] == '\u0000') LN++
+        if (n > pd1cur) break
+        n++
+    }
+
+    // if (svPtr->pd1[n]) nx=n; else nx=n-1;
+    nx = if (sv.pd1[n] != '\u0000') n else n - 1
+
+    // for (; svPtr->pd1[nx]&&nx>0; nx--);
+    while (sv.pd1[nx] != '\u0000' && nx > 0) nx--
+
+    // if (nx>1) { nx--; for (; svPtr->pd1[nx]&&nx>0; nx--); }
+    if (nx > 1) {
+        nx--
+        while (sv.pd1[nx] != '\u0000' && nx > 0) nx--
+    }
+
+    sv.LineNumber = (LN - 1).toLong() // svPtr->LineNumber = LN-1;
+
+    if (sv.NOERR != 0) return // if (svPtr->NOERR) return;
+
+    // fprintf(stderr, "\n\n*** in or near line %d:\n%s\n*** E%d ",
+    //          svPtr->LineNumber, &svPtr->pd1[nx+1], i);
+    System.err.print("\n\n*** in or near line " + sv.LineNumber +
+        ":\n" + cstringAtZb(sv.pd1, nx + 1) +
+        "\n*** E" + ernbr + " ")
+
+    // switch (i) - the vendor error-text table, verbatim
+    val msg: String = when (ernbr) {
+        1 -> "Multiple adjacent operators"
+        2 -> "Unmatched quotes"
+        3 -> "Global not found"
+        4 -> "Missing comma"
+        5 -> "Argument not permitted"
+        6 -> "Bad character after post-conditional"
+        7 -> "Invalid quote"
+        8 -> "label not found:"
+        9 -> "Too many/few fcn arguments"
+        10 -> "Invalid number"
+        11 -> "Missing operator"
+        12 -> "Unrecognized operator: " + sv.ErrChar
+        13 -> "Keyword"
+        14 -> "Argument list"
+        15 -> "Divide by zero"
+        16 -> "Invalid expression"
+        17 -> "Variable not found"
+        18 -> "Invalid reference"
+        19 -> "Logical table space overflow"
+        20 -> "I/O error"
+        23 -> "Symbol table full"
+        24 -> "Function argument error"
+        25 -> "Global not permitted"
+        26 -> "File error"
+        27 -> "\u0024N error"
+        29 -> "<break> at line:"
+        30 -> "Function not found"
+        31 -> "Program space exceeded"
+        32 -> "Stack overflow"
+        33 -> "SQL error"
+        34 -> "Arg count mis-match"
+        35 -> "String length too long"
+        36 -> "Use unit not open"
+        37 -> "Unrecognized statement"
+        else -> "Unknown error"
+    }
+    System.err.print(msg)
 }
 
 // int _SymFree(int, MSV*) - include/mumpsc/sym.h:69 (the
 // symbol-table layer free; owner interp-sym.cpp residue).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 1, roster row 5):
+// interp-sym.cpp::_SymFree (35 LOC, interp-sym.cpp:876; the DAF
+// twin SymFree.kt): the symbol-table layer pop. If the argument
+// is non-zero the top layer is popped; if zero, variables are
+// deleted only (the vendor header comment kept). The Kotlin
+// seat walks the real chain store (sv.start, the stateVector
+// chain-head array; the head nulling is the observable,
+// ledgered).
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log row 37
+// hit-adapt (struct stab * chain walk rides the Stab next links
+// of the sv.start store); rows 18/22 hit-reuse (the
+// free(p1->name)/delete p1->data/p1->OrigName trio is the GC
+// fold - no explicit free carrier on the JVM, disclosed); row 2
+// family hit-reuse (the underflow printf renders as the
+// vendor-message println precedent); rows 111/68 hit-reuse
+// (sym_ the store seat; sigint the seat).
+// Vendor quirks kept: (1) the store-by-ref relay
+// sym_(0, OrigName, data, svPtr) fires only when the node is
+// exec AND OrigName is non-empty (the vendor test
+// *p1->OrigName != ""); (2) the i argument is accepted but
+// never consulted by the vendor body (the two call sites pass
+// 1) - kept verbatim, the parameter stays; (3) svPtr->_Sym--
+// happens only on the non-zero-argument path AFTER the chain
+// walk, and the underflow check prints and sigints but still
+// returns 0 - kept; (4) the _Sym==0 arm frees the whole chain
+// without the store relay - kept.
+// Dafny: EXEMPT (state-machine symbol-table plumbing; journal
+// row).
+private fun cbufZb(s: String?): CharArray {
+    // the sym_ data seat takes the C-string CharArray carrier
+    val out = CharArray((s?.length ?: 0) + 1)
+    if (s != null) for (q in s.indices) out[q] = s[q]
+    out[out.size - 1] = '\u0000'
+    return out
+}
+
 private fun symFreeZb(i: Int, sv: Msv): Int {
-    TODO("stub: owner interp-sym.cpp::_SymFree (sym.h:69)")
+
+    var p1 = sv.start[sv._Sym] // p1 = svPtr->start[svPtr->_Sym]
+    sv.start[sv._Sym] = null // svPtr->start[svPtr->_Sym]=NULL
+
+    if (sv._Sym == 0) {
+
+        while (p1 != null) {
+            // free(p1->name); delete p1->data; delete p1->OrigName;
+            // (the GC fold - no explicit free carrier)
+            val p2 = p1.next
+            p1 = p2
+        }
+        return 0
+    }
+
+    while (p1 != null) {
+
+        if (p1.exec != 0 && !p1.OrigName.isNullOrEmpty()) {
+            // sym_(0, USTR(*p1->OrigName).c_str(),
+            //      USTR(*p1->data).c_str(), svPtr); // store by ref
+            val on = p1.OrigName!!
+            sym_(0, on, cbufZb(p1.data), sv)
+        }
+
+        // free(p1->name); delete p1->data; delete p1->OrigName;
+        val p2 = p1.next
+        p1 = p2
+    }
+
+    sv._Sym--
+
+    if (sv._Sym < 0) {
+        println("*** SymFree symbol table underflow")
+        sigint(100)
+    }
+
+    return 0
 }
 
 // int numcomp(unsigned char*, unsigned char*) - interp-arith
 // .cpp:980 (the roster-67 residue family; MpstimeMain pins
 // numcomp2 only). Returns -1/0/+1 strcmp-style over numeric
 // strings.
+//
+// R4 stub-completion (2026-11-28, R4 tranche 1, roster row 13):
+// interp-arith.cpp::numcomp (49 LOC, interp-arith.cpp:980; the
+// DAF twin Numcomp.kt): the numeric string comparator of the
+// interpreter arithmetic family: if either operand parses as a
+// float-shaped string (floatstring: any '.' or 'e'/'E' among
+// digits/signs), the double compare (0/1/-1); else the atoll
+// int compare (truncated to the C int domain, the vendor int
+// fa/fb). The numcomp1/numcomp2 siblings are DIFFERENT
+// functions (not this seat).
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 39/40
+// hit-reuse (the config ifdef web resolves to the reference set
+// - MULTI_PRECISION false, BIGFLOAT false - so the MPFR/GMP
+// lattice is dead and carried as the comment fold below); row 37
+// hit-reuse (floatstring resolves to the floatstringC seat of
+// Modulo.kt - a static inline at interp-arith.cpp:597 of the
+// same TU, NOT a corpus unit; called exactly as the landed
+// Modulo render calls it); row 40 hit-reuse (strtod -> the
+// strtodC seat of BothNumRuntime.kt); row 28 hit-reuse (the int
+// path parses with atoll - the C long long parse assigned to a
+// C int, the truncation kept via toInt()).
+// Vendor quirks kept: (1) the float-shaped branch is taken when
+// EITHER operand is float-shaped (the vendor || - an int-shaped
+// aa compares as double when bb is float-shaped); (2) the int
+// path uses atoll truncated to int (a >2^31 value wraps in C;
+// the Kotlin toInt() reproduces the wrap).
+// Dafny: EXEMPT (numeric comparator over the raised relay; the
+// Modulo family reason; journal row).
 private fun numcompZb(aa: String, bb: String): Int {
-    TODO("stub: owner interp-arith.cpp::numcomp (residue, non-roster - the old pin said roster-67, C-015)")
+
+    // if (floatstring(aa) || floatstring(bb)) - the float path
+    if (floatstringC(aa) != 0 || floatstringC(bb) != 0) {
+
+        // double fa=strtod(aa,NULL); double fb=strtod(bb,NULL);
+        val fa = strtodC(aa)
+        val fb = strtodC(bb)
+
+        if (fa == fb) return 0
+        if (fa > fb) return 1
+        return -1
+    }
+
+    // int fa=atoll(aa); int fb=atoll(bb) - the C int truncation
+    val fa = atollTruncZb(aa)
+    val fb = atollTruncZb(bb)
+
+    if (fa == fb) return 0
+    if (fa > fb) return 1
+    return -1
 }
+
+// long long atoll(const char *) assigned to a C int: the
+// truncating parse (the vendor int fa path)
+private fun atollTruncZb(s: String): Int {
+    var i = 0
+    while (i < s.length && (s[i] == ' ' || s[i] == '\t')) i++
+    var neg = false
+    if (i < s.length && (s[i] == '-' || s[i] == '+')) {
+        neg = s[i] == '-'
+        i++
+    }
+    var v = 0L
+    while (i < s.length && s[i] in '0'..'9') {
+        v = v * 10 + (s[i] - '0')
+        i++
+    }
+    return (if (neg) -v else v).toInt()
+}
+
+// Reference-build config note (row 39): the C
+//   #ifndef MULTI_PRECISION / #ifdef BIGFLOAT / #else strtod
+// lattice selects the strtod/strtold double compare (strtold
+// collapses onto the double on the reference build); the GMP
+// mpf_sscanf/mpz_cmp lattice of the #else arm is dead on the
+// reference build, carried as this comment fold only.
 
 // void Merge(unsigned char*, unsigned char*, MSV*) - the MERGE
 // command body (libmpscpp.cpp non-roster rider).
@@ -290,6 +836,9 @@ private val jobForkGateZb = false
 // interp-interp.cpp:120. Rendered (roster 308, batch 6).
 internal fun Interpret(parm1: String, sv: Msv): Int {
     // locals (interp-interp.cpp:133-193)
+    directReadSvZb = sv // the DirectRead svPtr carrier fold (R4T1):
+    // assigned at entry; directReadZb runs synchronously inside
+    // this frame, so the innermost assignment is the active sv
     var ibr = 0
     var pd1hold1 = 0
     var pd1hold2 = 0
