@@ -254,6 +254,8 @@ private fun writeAtRC(pd1: CharArray, off: Int, s: String) {
 }
 
 // The &pd1[sdlim] string seat.
+private fun cstringAtRC(p: CharArray, off: Int): String = pd1strAt(p, off)
+
 private fun pd1strAt(p: CharArray, off: Int): String {
     val sb = StringBuilder()
     var q = off
@@ -266,8 +268,549 @@ private fun pd1strAt(p: CharArray, off: Int): String {
 
 // int set_code(int) - compiler-set.c (the set dispatcher;
 // prototype at compiler-macros.h:30). Owner:
-// compiler-set.c::set_code, roster unit 97 (batch 4, pending).
-// TODO-stub (h014).
+// compiler-set.c::set_code, roster unit 97 (batch 4).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 97):
+// compiler-set.c::set_code (256 LOC; the DOC twin SetCode.kt):
+// the SET command compiler entry of the arm (also the
+// set-side of READ/KILL/NEW/LOCK/no-argument forms via
+// retz). Two entry points (CSET 0 / CSET_STORE 1; the
+// entry_pt store arm jumps straight to the LHS store loop):
+// SET free of the previous LHS roster, the paren-roster flag,
+// the atTest indirect arms (r/s INTERPRET emissions via the
+// rcInterpretZb macro fold), the nxt_lhs loop (the parse_()
+// compiler-twin REAL seat of CompilerParseMain, the v1d[1]-tail
+// vd copy, the REAL LocalArray render of R4T2, the R5-pinned
+// GlobalArray named stub, the NEW/NEW1 guard, the 25-deep
+// String-seat lhs roster - the malloc domain folds to the
+// String seat, the vendor malloc-null MEM_ERROR arm is
+// unreachable on the JVM and LEDGERED here, not rendered),
+// the READ early-out, the MergeFlg hold-emission arms, the
+// LHS store loop (global arms, the piece/extract indirection
+// forest, the cvar store arms), and the rhs1 comma chain back
+// to set.
+// Emitted C text byte-identical to the vendor (the s2097/s2116/
+// s2313 post-conditional fossils, the s264/s270/s274 store
+// comments); the vendor MISSING-ARG quirk of the LOCK emit
+// (a percent-s format with NO argument - the percent-s lands
+// in the emitted text verbatim) is kept byte-identical and
+// ledgered.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 81/56
+// hit-adapt (the DOC twin's CompilerState carrier set rides the
+// CompilerGlobalsExt seats with the arm renames - xd/v1d/vd/
+// t2/t0px/xpx to xdG/v1dG/vdG/t2G/t0pxG/xpxG, the Long xpxG
+// domain per the h010 promotion; the Set_flg/GBL_flg holder
+// idiom rides ShortArray(1) cells, h006); row 54 hit-reuse (the
+// emission text via the outpRC fold of this file, byte-verbatim
+// per h001); row 37 hit-reuse (atTest rides the RAISED stub of
+// WriteCode (roster 109, R4T4 pending) - the indirect arms
+// raise until that seat lands, the WriteCode:100 unconditional
+// bind precedent, disclosed; Extract2 rides the RAISED extract2C
+// stub - the row-18 audit-flag family, the piece/extract forest
+// arms raise, disclosed; cvar/Extract1/parse_()/atCopy/memcheck
+// ride the REAL seats of CompilerParseMisc/CompilerParseMain/
+// AtCopy/ExtractCompiler; GlobalArray rides the R5-pinned named
+// stub of CompilerLocalArrayMiscB5 - roster 43 no-render row).
+// Vendor quirks kept: the piece/extract forest's less-128
+// marker scans render with the exact index arithmetic including
+// the scan4 pre-increment tail read, bound-guarded for the C
+// beyond-buffer UB fold (the Kotlin carrier reads zeros past the
+// end; the <128 idiom scans through NUL in BOTH domains - kept,
+// the bound guard the only divergence, ledgered); the vendor
+// dirt of tmp[1024] reuse is scoped per vendor; tolower renders
+// as the two-case compare (ASCII domain, h012); the rstr buffer
+// of the vendor is a write-only dead store (h013, not
+// rendered); the unused i/j dead locals of the wrapper arms are
+// not rendered (h013).
+// Dafny: EXEMPT (C-text emission dispatcher; journal row).
+
+private const val SET_RC = 's'.code // compiler-macros.h:91
+private const val NEW_RC = 'n'.code // compiler-macros.h:96
+private const val NEW1_RC = 'N'.code // compiler-macros.h:97
+private const val KILL_RC = 'k'.code // compiler-macros.h:108
+private const val LOCK_RC = 'l'.code // compiler-macros.h:112
+private const val DOLLAR_RC = '\u0024'
+// the vendor 128 marker byte (the less-128 scan idiom)
+private const val MARK_128_RC = '\u0080'
+
+// INTERPRET macro fold - compiler-macros.h:37-42 (the
+// five-fprintf emission over tmp; the interpretCm precedent of
+// CompilerMain, re-seated file-private here per the C per-TU
+// macro)
+private fun rcInterpretZb(tmp: String) {
+    outpRC("\t_jj = Interpret( (CCHR) \n")
+    outpRC("\t\t\"" + tmp + "\", svPtr); \n")
+    outpRC("\tsvPtr->ERROR = _jj; \n")
+    outpRC("\tif (!svPtr->NOERR && _jj < 0) \n")
+    outpRC("\t\tErrorMessage(\"Indirection error\", svPtr->LineNumber); \n")
+}
+
+// strcpy(buf, Extract2(buf)) - the piece-family Extract2 fold
+// back into the same buffer (the pat/strt/end triple)
+private fun copyExtract2RC(buf: CharArray) {
+    val src = extract2C(buf, 0)
+    for (k in src.indices) buf[k] = src[k]
+    buf[src.length] = '\u0000'
+}
+
+// Extract2 over a String seat (the String lhs roster domain of
+// the malloc fold)
+private fun extract2strRC(s: String): String {
+    val buf = CharArray(STR_MAX)
+    writeC(buf, s)
+    return extract2C(buf, 0)
+}
+
+// Extract2 over a CharArray window (the pd1+sdlim idiom)
+private fun extract2strRC(buf: CharArray, offset: Int): String =
+    extract2C(buf, offset)
+
+// the five-line _jj emission tail shared by all four
+// piece/extract indirection arms (byte-identical; the 7-space
+// indents are the vendor's own)
+private fun emitInterpretTailRC() {
+    outpRC("       _jj = Interpret( (CCHR) x, svPtr); \n")
+    outpRC("       svPtr->ERROR = _jj; \n")
+    outpRC("       if (!svPtr->NOERR && _jj < 0) \n")
+    outpRC("               ErrorMessage(\"Indirection error\", svPtr->LineNumber); \n")
+
+    outpRC("};\n")
+}
+
 internal fun set_code(op: Int): Int {
-    TODO("stub: owner compiler-set.c::set_code (roster 121, batch 4 - the old pin said roster 97, C-015)")
+    val g = CompilerGlobalsExt
+    var gotoSetStore = op == CSET_STORE // goto set_store;
+
+    while (true) { // set:
+        if (!gotoSetStore) {
+            var i = 0
+            while (i < g.lhsx) { // for (i=0; i<lhsx; i++) free (lhs[i]);
+                g.lhs[i] = null
+                i++
+            }
+
+            if (g.xdG[g.xpxG.toInt()] == '(') {
+                g.lhsf = 1
+                g.xpxG++
+            }
+
+            g.Set_flg = 0
+
+            g.at_flg = atTest(
+                g.xdG, g.pd1, g.lines, g.xpxG.toInt()
+            ).toShort()
+
+            if (g.at_flg == 99.toShort()) return 6 // goto abrtx;
+
+            if (g.at_flg != 0.toShort() &&
+                g.retz == CREAD.toShort()
+            ) {
+                val tmp = CharArray(1024)
+                writeC(tmp, "r ")
+                atCopy(g.at_flg.toInt(), tmp)
+
+                rcInterpretZb(cStringOf(tmp))
+
+                g.xpxG = g.at_flg.toLong()
+
+                if (g.POST_flg != 0.toShort()) {
+                    outpRC("\t} // post conditional 2097\n")
+                    g.POST_flg = 0
+                }
+
+                return 0 // goto next_cmnd;
+            }
+
+            if (g.at_flg != 0.toShort()) {
+                val tmp = CharArray(1024)
+                writeC(tmp, "s ")
+                atCopy(g.at_flg.toInt(), tmp)
+
+                rcInterpretZb(cStringOf(tmp))
+
+                g.xpxG = g.at_flg.toLong()
+                if (g.POST_flg != 0.toShort()) {
+                    outpRC("\t} /* post conditional 2116*/\n")
+                    g.POST_flg = 0
+                }
+                return 0 // goto next_cmnd;
+            }
+        } else {
+            gotoSetStore = false
+        }
+
+        var gotoRhs1 = false
+
+        // nxt_lhs:
+        nxtLhs@ while (true) {
+            g.t0pxG = 1
+            g.t2G = 1
+            g.setname[0] = '\u0000'
+
+            g.ierr = parse_().toShort()
+            if (g.ierr.toInt() != 0) return PARSE_ERROR
+
+            writeC(g.vdG, cstringAtRC(g.v1dG, 1))
+
+            val setFlgHolder = shortArrayOf(g.Set_flg)
+            LocalArray(g.vdG, setFlgHolder)
+            g.Set_flg = setFlgHolder[0]
+
+            if (g.v1dG[1] == '^') {
+                if (g.retz == NEW1_RC.toShort() ||
+                    g.retz == NEW_RC.toShort()
+                ) return NO_GLOBAL_PERMITTED // goto nogblpermitted;
+            }
+
+            val gblFlgHolder = shortArrayOf(g.GBL_flg)
+            GlobalArray(g.v1dG, gblFlgHolder, g.vdG)
+            g.GBL_flg = gblFlgHolder[0]
+
+            if (g.retz == KILL_RC.toShort()) return 0 // goto kill_return;
+            if (g.retz == NEW_RC.toShort()) return 0 // goto new_return;
+            if (g.retz == NEW1_RC.toShort()) return 0 // goto new1_return;
+            if (g.retz == LOCK_RC.toShort()) return 0 // goto lock_return;
+
+            if (g.lhsx > 24) return TOO_MANY_LHS // goto too_lhs;
+
+            // lhs[lhsx]=malloc(strlen(vd)+1) - String seat; the
+            // malloc-null MEM_ERROR arm is unreachable on the JVM
+            // (ledger note, not rendered).
+            g.lhs[g.lhsx] = cStringOf(g.vdG)
+            g.lhsGF[g.lhsx] = g.GBL_flg.toInt()
+            g.lhsx++
+
+            if (g.xdG[g.xpxG.toInt() + 1] == ',' ||
+                g.xdG[g.xpxG.toInt() + 1] == ')'
+            ) {
+                if (g.xdG[g.xpxG.toInt() + 1] != ')') {
+                    g.xpxG += 2
+                    continue@nxtLhs
+                }
+            }
+
+            if (g.lhsf != 0) g.xpxG++
+
+            if (g.retz == CREAD.toShort()) return 0 // goto set_return;
+
+            g.xpxG += 2
+            g.t0pxG = 0
+            g.t2G = 1
+
+            if (g.MergeFlg != 0) {
+                g.t0pxG = 1
+                g.setname[0] = '\u0000'
+                outpRC(
+                    "\tstrcpy((char *) tmp" + g.iiitmp +
+                        ", (const char *) atmp); /* hold result */\n"
+                )
+                g.MergeTmp = g.iiitmp++
+                memcheck(g.iiitmp)
+            }
+
+            g.ierr = parse_().toShort() // process RHS
+            if (g.ierr.toInt() != 0) return PARSE_ERROR
+
+            if (g.MergeFlg != 0) {
+                writeC(g.vdG, cstringAtRC(g.v1dG, 1))
+
+                val sfh = shortArrayOf(g.Set_flg)
+                LocalArray(g.vdG, sfh)
+                g.Set_flg = sfh[0]
+
+                val gfh = shortArrayOf(g.GBL_flg)
+                GlobalArray(g.v1dG, gfh, g.vdG)
+                g.GBL_flg = gfh[0]
+
+                if (cStringOf(g.vdG) == "atmp") {
+                    // sprintf(lhs[0], "tmp%d", MergeTmp)
+                    g.lhs[0] = "tmp" + g.MergeTmp
+                }
+
+                outpRC(
+                    "\tf=Merge(" + (g.lhs[0] ?: "") + ", " +
+                        cStringOf(g.vdG) + ", svPtr); \n"
+                )
+
+                outpRC(
+                    "\tif (f != 0) ErrorMessage(\"Merge failed \", " +
+                        "svPtr->LineNumber); \n"
+                )
+
+                g.xpxG++
+                gotoRhs1 = true // goto rhs1;
+            }
+            break@nxtLhs
+        }
+
+        if (!gotoRhs1) {
+            // set_store:
+            var i = 0
+            while (i < g.lhsx) {
+                g.GBL_flg = g.lhsGF[i].toShort()
+
+                if (g.GBL_flg != 0.toShort()) {
+                    if (g.retz == CREAD.toShort()) {
+                        outpRC("\n")
+                        outpRC("\t{ \n")
+
+                        outpRC("\tunsigned char seg[STR_MAX]; \n")
+
+                        outpRC(
+                            "\tstrcpy(seg, " + extract2strRC(g.pd1, g.sdlim.toInt()) + "); \n"
+                        )
+
+                        outpRC(
+                            "\tf = Mglobal(STORE, " +
+                                extract2strRC(g.lhs[i] ?: "") +
+                                ", seg, svPtr); \n"
+                        )
+
+                        outpRC("\t} \n")
+                        outpRC("\n")
+
+                    }
+
+                    if (g.retz == SET_RC.toShort()) {
+                        outpRC("\n")
+                        outpRC("\t{ \n")
+
+                        outpRC(
+                            "\tf = Mglobal(STORE, " +
+                                extract2strRC(g.lhs[i] ?: "") + ", " +
+                                extract2strRC(g.pd1, g.sdlim.toInt()) +
+                                ", svPtr); \n"
+                        )
+
+                        outpRC("\t} \n")
+                        outpRC("\n")
+                    }
+
+                    if (g.retz == LOCK_RC.toShort()) {
+                        // vendor quirk: percent-s with NO argument
+                        // - kept byte-identical
+                        outpRC(
+                            "\tf=Mglobal(LOCK, %s, \"\", lhs[i], svPtr); \n"
+                        )
+                    }
+                } else if (g.vdG[0] == DOLLAR_RC &&
+                    (g.vdG[1] == 'p' || g.vdG[1] == 'P' ||
+                        g.vdG[1] == 'e' || g.vdG[1] == 'E')
+                ) { // Process LHS piece-family indirection
+
+                    val varArr = CharArray(256)
+                    val pat = CharArray(256)
+                    val strt = CharArray(256)
+                    val end = CharArray(256)
+
+                    var i2 = 0
+                    val vd = g.vdG
+                    while (i2 < vd.size && vd[i2] < MARK_128_RC) i2++
+                    writeC(varArr, cstringAtRC(vd, i2 + 1))
+                    var j = 0
+                    while (j < varArr.size && varArr[j] < MARK_128_RC) j++
+                    varArr[j] = '\u0000'
+
+                    i2++
+                    while (i2 < vd.size && vd[i2] < MARK_128_RC) i2++
+                    writeC(pat, cstringAtRC(vd, i2 + 1))
+                    j = 0
+                    while (j < pat.size && pat[j] < MARK_128_RC) j++
+                    pat[j] = '\u0000'
+
+                    i2++
+                    while (i2 < vd.size && vd[i2] < MARK_128_RC &&
+                        vd[i2] != '\u0000'
+                    ) i2++
+                    writeC(strt, cstringAtRC(vd, i2 + 1))
+                    j = 0
+                    while (j < strt.size && strt[j] < MARK_128_RC) j++
+                    strt[j] = '\u0000'
+
+                    i2++
+                    while (i2 < vd.size && vd[i2] < MARK_128_RC &&
+                        vd[i2] != '\u0000'
+                    ) i2++
+
+                    i2++ // the vendor pre-increment (vd[++i])
+                    if (vd[i2] == '\u0000' && i2 < vd.size) {
+                        writeC(end, "")
+                    } else if (i2 < vd.size) {
+                        writeC(end, cstringAtRC(vd, i2))
+                        j = 0
+                        while (j < end.size && end[j] < MARK_128_RC) j++
+                        end[j] = '\u0000'
+                    }
+                    // vendor beyond-buffer read: the Byte-domain
+                    // fold is bound-guarded (banner ledger)
+
+                    // strcpy(pat, Extract2(pat)); strcat twins;
+                    // the rstr copy is the h013 dead store
+                    copyExtract2RC(pat)
+                    copyExtract2RC(strt)
+                    copyExtract2RC(end)
+
+                    // -------------------- PIECE LHS
+                    if (g.vdG[1] == 'p' || g.vdG[1] == 'P') {
+                        if (strlenC(strt) == 0) {
+                            writeC(strt, "\"1\"")
+                        }
+
+                        val tmp = CharArray(1024)
+
+                        // Extract1(var) then the quote test
+                        val e1 = Extract1(cStringOf(varArr))
+                        writeC(tmp, e1)
+
+                        // cstring locals for the emission values
+                        var tmpStr = cStringOf(tmp)
+                        val patStr = cStringOf(pat)
+                        val strtStr = extract2C(strt, 0)
+                        val pd1Tail = cstringAtRC(g.pd1, g.sdlim.toInt())
+                        val endStr = cStringOf(end)
+
+                        if (tmp[0] == '"') { // variable name not rslt of eval
+                            tmpStr = tmpStr.substring(1)
+                            tmpStr = tmpStr.substring(0, tmpStr.length - 1) // remove final quote
+
+                            if (endStr.isEmpty()) { // 3 arg form
+                                outpRC(
+                                    "\n" +
+                                        "{ char x[STR_MAX]; " +
+                                        "sprintf(x, \"s \u0024p(" + tmpStr +
+                                        ",\\\"%s\\\",\\\"%s\\\")=\\\"%s\\\" \", " +
+                                        patStr + ", " + strtStr + ", " + pd1Tail + ");\n"
+                                )
+                            } else { // 4 arg form
+                                outpRC(
+                                    "\n" +
+                                        "{ char x[STR_MAX]; " +
+                                        "sprintf(x, \"s \u0024p(" + tmpStr +
+                                        ",\\\"%s\\\",\\\"%s\\\",\\\"%s\\\")=\\\"%s\\\" \", " +
+                                        patStr + ", " + strtStr + ", " + endStr + ", " + pd1Tail + "); \n"
+                                )
+                            }
+                        } else { // eval result
+                            if (endStr.isEmpty()) { // 3 arg form
+                                outpRC(
+                                    "\n" +
+                                        "{ char x[STR_MAX]; " +
+                                        "sprintf(x, \"s \u0024p(" + tmpStr +
+                                        ",\\\"%s\\\",\\\"%s\\\")=\\\"%s\\\" \", " +
+                                        patStr + ", " + strtStr + ", " + pd1Tail + ");\n"
+                                )
+                            } else { // 4 arg form
+                                outpRC(
+                                    "\n" +
+                                        "{ char x[STR_MAX]; " +
+                                        "sprintf(x, \"s \u0024p(" + tmpStr +
+                                        ",\\\"%s\\\",\\\"%s\\\",\\\"%s\\\")=\\\"%s\\\" \", " +
+                                        patStr + ", " + strtStr + ", " + endStr + ", " + pd1Tail + "); \n"
+                                )
+                            }
+                        }
+
+                        emitInterpretTailRC()
+                    } else if (g.vdG[1] == 'e' ||
+                        g.vdG[1] == 'E'
+                    ) { // EXTRACT LHS
+
+                        val tmp = CharArray(1024)
+
+                        val e1 = Extract1(cStringOf(varArr))
+                        writeC(tmp, e1)
+
+                        var tmpStr = cStringOf(tmp)
+                        val patStr = cStringOf(pat)
+                        val strtStr = extract2C(strt, 0)
+                        val pd1Tail = cstringAtRC(g.pd1, g.sdlim.toInt())
+
+                        if (tmp[0] == '"') { // variable name not rslt of eval
+                            tmpStr = tmpStr.substring(1)
+                            tmpStr = tmpStr.substring(0, tmpStr.length - 1)
+
+                            if (strtStr.isNotEmpty()) { // 3 arg form
+                                outpRC(
+                                    "\n" +
+                                        "{ char x[STR_MAX]; " +
+                                        "sprintf(x, \"s \u0024e(" + tmpStr +
+                                        ",\\\"%s\\\",\\\"%s\\\")=\\\"%s\\\" \", " +
+                                        patStr + ", " + strtStr + ", " + pd1Tail + "); \n"
+                                )
+                            } else { // 2 arg form
+                                outpRC(
+                                    "\n" +
+                                        "{ char x[STR_MAX]; sprintf(x, \"s \u0024e(" +
+                                        tmpStr + ",\\\"%s\\\")=\\\"%s\\\" \", " +
+                                        patStr + ", " + pd1Tail + "); \n"
+                                )
+                            }
+                        } else { // rslt of exp eval
+                            if (strtStr.isNotEmpty()) { // 3 arg form
+                                // the eval form keeps the literal
+                                // percent-s target and passes TMP as
+                                // the generated call first argument
+                                outpRC(
+                                    "\n" +
+                                        "{ char x[STR_MAX]; " +
+                                        "sprintf(x, \"s \u0024e(%s,\\\"%s\\\",\\\"%s\\\")=\\\"%s\\\" \", " +
+                                        tmpStr + ", " + patStr + ", " + strtStr + ", " +
+                                        pd1Tail + "); \n"
+                                )
+                            } else { // 2 arg form
+                                outpRC(
+                                    "\n" +
+                                        "{ char x[STR_MAX]; sprintf(x, \"s \u0024e(%s,\\\"%s\\\")=\\\"%s\\\" \", " +
+                                        tmpStr + ", " + patStr + ", " + pd1Tail + "); \n"
+                                )
+                            }
+                        }
+
+                        emitInterpretTailRC()
+                    }
+                } else {
+                    if (cvar(g.lhs[i] ?: "") != 0) {
+                        outpRC(
+                            "\tstrcpy( (char *) " + (g.lhs[i] ?: "") +
+                                ", (const char *) " +
+                                extract2strRC(g.pd1, g.sdlim.toInt()) +
+                                "); // Store result s264\n"
+                        )
+                    } else {
+                        if (g.Set_flg != 0.toShort()) {
+                            outpRC(
+                                "\tsym_(SYMSTORE, (UNS) " + (g.lhs[i] ?: "") +
+                                    ", (UNS) " +
+                                    extract2strRC(g.pd1, g.sdlim.toInt()) +
+                                    ", svPtr); // Store result s270 \n"
+                            )
+                        } else {
+                            outpRC(
+                                "\tsym_(SYMSTORE, (UNS) \"" + (g.lhs[i] ?: "") +
+                                    "\", (UNS) " +
+                                    extract2strRC(g.pd1, g.sdlim.toInt()) +
+                                    ", svPtr); // Store result s274 \n"
+                            )
+                        }
+                    }
+                }
+                i++
+            }
+        }
+
+        // rhs1:
+        if (g.retz == CREAD.toShort()) return 0 // goto cont_read;
+
+        if (g.xdG[g.xpxG.toInt()] == ',') {
+            g.xpxG++
+            continue // goto set;
+        }
+
+        if (g.POST_flg != 0.toShort()) {
+            outpRC("\t} /* post conditional 2313*/\n")
+            g.POST_flg = 0
+        }
+
+        return 0 // goto next_cmnd;
+    }
 }

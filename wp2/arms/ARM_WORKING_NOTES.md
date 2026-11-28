@@ -12795,3 +12795,85 @@ Audit flag unchanged: row 18 Extract2 probable name-adjacent
 false-clear vs Extract2a (extract2Daf stays a RAISED roster-b1
 relay). Dafny: all seven EXEMPT, journal rows.
 
+R4 tranche 2 (BOTH compiler command converters, 16 rows) - STAGED 2026-11-28:
+
+Rows completed (16/16 of the R4T2 group): 26 fixstr
+(CompilerParseMain.kt, DOC twin Fixstr.kt), 6 MyFunc
+(CompilerParseMain.kt, DOC twin MyFunc.kt; the builtin table
+rides the REAL BuiltinTable.kt BuiltIn seat), 16 ExpandGet,
+22 ExpandNext, 77 ExpandQS (CompilerParseMain.kt, DOC twins;
+file-local strncmpAtS/cstringAt/copyAtS/cpOut folds; extract2C
+RAISED bindings disclosed), 36 inout (WriteCode.kt 5-arg face,
+DOC twin Inout.kt; case-3 dead block kept as comment), 12
+LocalArray (FRESH RENDER appended to
+CompilerLocalArrayMiscB5.kt - the audit's localArrayZb
+evidence was a phantom, no seat existed; adapted from the DOC
+twin LocalArray.kt; laOutZb/cstringAtLA/strncmpAtLA/copyAtLA
+file-local helpers) plus a NAMED-OWNER STUB GlobalArray
+(roster 43, BOTH no-render row, 3-arg v1d/GBL_flg/vd shape to
+match the DOC call pattern; R5+ owns the body), 97 set_code
+(ReadCode.kt, DOC twin SetCode.kt; rcInterpretZb INTERPRET
+fold, copyExtract2RC/extract2strRC/emitInterpretTailRC
+helpers, cstringAtRC=pd1strAt alias; SET_RC/NEW_RC/NEW1_RC/
+KILL_RC/LOCK_RC/DOLLAR_RC/MARK_128_RC consts; binds parse_(),
+LocalArray, GlobalArray stub, cvar/Extract1/atCopy/memcheck
+REAL, atTest + extract2C RAISED disclosed; the LOCK
+MISSING-ARG percent-s quirk kept byte-identical), 66 new_code,
+102 lock_code, 41 if_code, 96 for_code (all four adapted from
+the DOC twins NewCode/LockCode/IfCode/ForCode.kt into
+CompilerMain.kt with the CompilerGlobalsExt seat renames,
+cmOutZb/interpretCm/linepad folds, the f264 second-line forx
+quirk and the UNUSED-VARARG warts kept), 101 doty
+(CompilerMain.kt; the DOC holder arrays fold to the scalar
+ExecLevel/ExecName/ExecX/DoRetX/pd1Last seats; LevCheck/epi/EP
+REAL), 48 copyright_notice (CompilerMain.kt; ctimeCm asctime
+UTC fold per the DOC twin), 15 abrtx (CompilerMain.kt; epi/EP
+REAL; the Out-as-Reader h001 splice divergence ledgered), and
+248 parse_ (HEADER-ONLY claim-id edit on the existing render
+at CompilerParseMain.kt - the CSV row 248 stub evidence was
+stale/phantom, the row-252 precedent).
+
+Adaptation source rule confirmed for this arm: the C-emitting
+compiler rows cite the DOC twin as the adaptation source (the
+DAF twins are the direct-interpret form, not this arm's
+shape). Consults logged at nominal 2026-11-28T00:00:00Z
+(BASE-log rows 81/56 hit-adapt, 54/37/2-family hit-reuse).
+Dafny: all sixteen EXEMPT (C-text emission dispatchers /
+banner / epilogue; journal rows).
+
+Gate: whole-arm kotlinc gate clean (0 errors) at the final
+state. Smoke (timeout 60, outside the repo dir): copyright
+_notice banner byte checks, doty indent/un-indent emission
+checks (LevCheck satisfied via DoRet[0]=ExecName, DoRetX=1),
+numcompZb regression (R4T1 face) - SMOKE R4T2 PASS. The
+atTest/extract2C-raising arms raise per the disclosed stub
+binds (roster 109 atTest lands in R4T4; extract2C stays RAISE
+D per the row-18 audit flag).
+
+Latent-bug catch while regenerating the mirror patch: the
+first edit pass at the set_code piece-family scan4 left one
+MARK_128_RC scan loop without its i2 increment (an edit-tool
+not-unique failure that was missed at the time; the compile
+gate cannot catch it). Caught by the patch diff review, fixed
+on the sandbox and gate re-run clean. Lesson logged: a failed
+edit call must always be retried, never skipped.
+
+Mirror: the five changed files (WriteCode.kt,
+CompilerLocalArrayMiscB5.kt, ReadCode.kt,
+CompilerParseMain.kt, CompilerMain.kt) were carried server-to-
+Mac as four git-apply patches (WriteCode/LocalArray/ReadCode/
+ParseMain; patch md5s verified on both sides) plus one direct
+edit replay (CompilerMain.kt); byte-equality verified by
+wc -c and grep occurrence counts on both sides, final md5
+verification below in the splice instructions. Sandbox
+environment reset wiped ~/b4 mid-tranche once more (14th
+reset); rebuilt per the rebuild recipe at master 3eaa034
+(repo zip, vendor.tgz sha 621deb25 verified, JDK17 corretto,
+kotlinc 2.1.20).
+
+Audit flag unchanged: row 18 Extract2 probable name-adjacent
+false-clear vs Extract2a (extract2C stays a RAISED roster-b1
+relay). R4T2 closes the compiler command converter group;
+remaining R4 rows: libmpscpp services (10/50/89/51+120/42/19/
+106/72/34/28/58) and the remainder (27/45/64/74+225/95/104/
+105/109/112/122/67/70) for R4T3+.

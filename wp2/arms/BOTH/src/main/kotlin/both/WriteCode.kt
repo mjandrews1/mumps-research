@@ -253,9 +253,29 @@ internal fun atTest(
 
 // void inout(unsigned char text[], short cmnd, unsigned char
 // col[]) - compiler-sys1.c:292 (K&R style). Owner:
-// compiler-sys1.c::inout, roster unit 36 (batch 2, pending). The
-// two &pd1[sdlim] call arguments seat as the two array+offset
-// pairs. TODO-stub (h014).
+// compiler-sys1.c::inout, roster unit 36 (batch 2).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 36):
+// compiler-sys1.c::inout (44 LOC; the DOC twin Inout.kt): the
+// compiler-side output-priming emission switch: new page, skip
+// line, tab, and text print. Emitted C text byte-identical to
+// the vendor. The two &pd1[sdlim] call arguments seat as the
+// two array+offset pairs of the 5-arg face.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log row 2
+// family hit-reuse (Out rides the CompilerOutState.out Writer,
+// the outp fold of this file); row 54 hit-reuse (the emission
+// text via outp, byte-verbatim); rows 81/56 hit-adapt (the
+// text/col CharArray+offset pairs keep the call-site carriers
+// of ReadCode; the &pd1[sdlim] string read rides the pd1strAt
+// seat); row 37 hit-reuse (Extract2 rides the RAISED extract2C
+// stub of BothStubs - the row-18
+// audit-flag family: the tab and text-print arms raise until
+// that seat lands, disclosed).
+// Vendor quirks kept: the case-3 DEAD BLOCK after the return
+// (the eight fprintf emissions of the old hand-rolled tab
+// implementation) is unreachable per h013 and kept as the
+// comment ledger inside the arm.
+// Dafny: EXEMPT (C-text emission switch; journal row).
 internal fun inout(
     text: CharArray,
     textOff: Int,
@@ -263,7 +283,38 @@ internal fun inout(
     col: CharArray,
     colOff: Int,
 ) {
-    TODO("stub: owner compiler-sys1.c::inout (roster 36, batch 2)")
+    when (cmnd) {
+        1 -> { // new page
+            outp("\t fprintf(svPtr->out_file[svPtr->io],\"\\f\");")
+            outp("svPtr->hor[svPtr->io]=1; svPtr->ver[svPtr->io]=1;\n")
+            return
+        }
+        2 -> { // skip line
+            outp("\tfprintf(svPtr->out_file[svPtr->io], \"\\n\"); \n")
+            outp("\tsvPtr->hor[svPtr->io]=0; svPtr->ver[svPtr->io]++; \n")
+            return
+        }
+        3 -> { // tab
+            outp(
+                "\t _Column(&svPtr->hor[svPtr->io], &svPtr->ver[svPtr->io], \n" +
+                        extract2C(col, colOff) +
+                        ", svPtr->out_file[svPtr->io]); // tab operator\n"
+            )
+            return
+
+            // VENDOR DEAD BLOCK (unreachable after the return, h013,
+            // kept as comment): the old tab implementation:
+            //   fprintf (Out, "\t if (svPtr->hor[svPtr->io] > atoi((const char *) %s)) {\n", Extract2(col));
+            //   ... eight emission lines, then return;
+        }
+        4 -> { // text print
+            outp(
+                "\tsvPtr->hor[svPtr->io] += fprintf(svPtr->out_file[svPtr->io], \"%s\", \n" +
+                        "\t\t" + extract2C(text, textOff) + ");\n"
+            )
+            return
+        }
+    }
 }
 
 

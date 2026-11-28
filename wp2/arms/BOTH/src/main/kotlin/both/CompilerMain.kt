@@ -130,6 +130,41 @@ private const val CMD_FCN = 'D'
 private const val NEXT_LINE_CM = 8
 private const val BAD_LOCK_CM = 9
 
+// the goto lck1 re-entry flag of the argumentless lock form
+// (the LockCode goto lck1 fold; file-private per the DOC twin)
+private var lockCodeGotoLck1 = false
+
+// CstringOps.cstringAt twin (the &buf[off] window read)
+private fun cstringAtCm(p: CharArray, off: Int): String {
+    val sb = StringBuilder()
+    var q = off
+    while (q < p.size && p[q] != NUL_CM) {
+        sb.append(p[q])
+        q++
+    }
+    return sb.toString()
+}
+
+// ctime fold - asctime layout, locale-fixed English month/day
+// names, UTC clock (the DOC CopyrightNotice twin divergence)
+private fun ctimeCm(t: Long): String {
+    val cal = java.util.Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+    val mons = arrayOf("Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec")
+    val days = arrayOf("Sun","Mon","Tue","Wed","Thu","Fri","Sat")
+    cal.timeInMillis = t
+    val f = java.text.SimpleDateFormat("HH:mm:ss", java.util.Locale.US)
+    f.timeZone = java.util.TimeZone.getTimeZone("UTC")
+    val w = String.format(
+        java.util.Locale.US, "%s %s %3d %s %d",
+        days[cal.get(java.util.Calendar.DAY_OF_WEEK) - 1],
+        mons[cal.get(java.util.Calendar.MONTH)],
+        cal.get(java.util.Calendar.DAY_OF_MONTH),
+        f.format(java.util.Date(t)),
+        cal.get(java.util.Calendar.YEAR)
+    )
+    return w + "\n"
+}
+
 // KILL_DCL_ERROR 7 (compiler-macros.h:75; the CompilerKillCode
 // seat is file-private, so this driver carries its own pin)
 private const val KILL_DCL_ERROR_CM = 7
@@ -290,27 +325,1143 @@ private fun abrt1Cm(ernbrVal: Int): Int {
 }
 
 // int new_code() - compiler-new.c. Owner: compiler-new.c::new_code
-// (roster 91, batch 3, pending). TODO stub (h014).
+// (roster 66 in the R4 roster, units row 91).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 66):
+// compiler-new.c::new_code (148 LOC; the DOC twin NewCode.kt):
+// three arms - the no-argument form (the Sym-overflow guard,
+// nstart NULL, the sym_(7,...) release, the pending
+// post-conditional epilogue), the Push-all-locals-except paren
+// form (the per-item set_code walk, the atmp keyfix emission,
+// the nmes linked-list build), and the Push-locals-inclusive
+// default (the set_code walk, the sym_(102,...) mark-copy arm
+// when exportflag rode the SET pass, else the sym_(100,...)
+// level create). The set_code return cascade returns verbatim.
+// The emitted C text is byte-identical (the SET=='s' last-
+// define quirk, the dead exports: label, the trailing skip-run
+// all ledgered per the DOC twin banner).
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 81/56
+// hit-adapt (the CompilerState carrier rides the
+// CompilerGlobalsExt seats - xdG/vdG/t0pxG/t2G/retz/exportflag/
+// ExecSym/ExecX the :128-:131/:169/:126 anchors); row 54
+// hit-reuse (cmOutZb emission fold, the file-local
+// interpretCm/linepad REAL seats); row 37 hit-reuse (set_code
+// rides the REAL R4T2 render of ReadCode; parse_() the REAL
+// compiler-twin of CompilerParseMain; atTest stays the RAISED
+// stub (roster 109, R4T4 pending) - the at-test arms raise
+// until then, disclosed).
+// Vendor quirks kept: SET passed as 's'.code (115, the LAST
+// compiler-macros.h define - the :83 zero entry-point token is
+// dead per the DOC twin ledger); ExecSym[ExecX]=1 in all three
+// arms; the _doStx-1 under-index emission kept verbatim (the
+// emitted text carries the vendor index arithmetic).
+// Dafny: EXEMPT (C-text emission dispatcher; journal row).
 internal fun new_code(): Int {
-    TODO("stub: owner compiler-new.c::new_code (roster 91, batch 3)")
+    val g = CompilerGlobalsExt
+    var returnCode: Int
+    g.exportflag = 0
+
+    if (g.xdG[g.xpxG.toInt()] == ' ' ||
+        g.xdG[g.xpxG.toInt()] == NUL_CM
+    ) { // no argument form
+        cmOutZb("\tif (svPtr->_Sym>SYM_MAX) ")
+        cmOutZb("ErrorMessage(\"Symbol Table Overflow\",svPtr->LineNumber);\n")
+        cmOutZb("\tsvPtr->nstart=NULL;\n")
+        cmOutZb("\tsym_(7,(UNS) \"\", (UNS) \"\", svPtr);\n")
+        g.ExecSym[g.ExecX.toInt()] = 1
+
+        if (g.POST_flg != 0.toShort()) {
+            cmOutZb("\t} /* post conditional in new */\n")
+            g.POST_flg = 0
+        }
+        g.xpxG++
+        return 0 // goto next_cmnd;
+    }
+
+    // Push all locals except...
+
+    if (g.xdG[g.xpxG.toInt()] == '(') { // specific
+
+        cmOutZb("\t{\n\tstruct nmes *p1,*p2;\n")
+        cmOutZb("\tsvPtr->nstart=NULL;\n")
+        g.xpxG++
+
+        // new2:
+        while (true) {
+            g.t0pxG = 1
+            g.t2G = 1
+            g.retz = 'n'.code.toShort()
+
+            returnCode = set_code('s'.code) // goto set;
+
+            if (returnCode == PARSE_ERROR) return PARSE_ERROR
+            if (returnCode == ARG_LIST_ERROR) return ARG_LIST_ERROR
+            if (returnCode == NO_GLOBAL_PERMITTED) return NO_GLOBAL_PERMITTED
+            if (returnCode == MEM_ERROR) return MEM_ERROR
+            if (returnCode == TOO_MANY_LHS) return TOO_MANY_LHS
+            if (returnCode == ABRTX) return ABRTX
+
+            // new_return:
+            var vdStr = cStringOf(g.vdG)
+            if (vdStr == "atmp") {
+                cmOutZb("\tkeyfix(atmp);\n")
+            } else {
+                writeC(g.vdG, "\"" + vdStr + "\"")
+            }
+
+            cmOutZb(
+                "\tp1=(struct nmes *) malloc(sizeof (struct nmes));\n" +
+                    "\tif (p1==NULL) ErrorMessage(\"Out of memory\",svPtr->LineNumber);\n" +
+                    "\tp1->name=(char *) malloc(strlen((const char *) atmp+1);\n" +
+                    "\tif (p1->name==NULL) ErrorMessage(\"Out of memory\",svPtr->LineNumber);\n"
+            )
+
+            vdStr = cStringOf(g.vdG)
+            cmOutZb("\tstrmove((UNS) p1->name, (UNS) " + vdStr + ");\n")
+
+            cmOutZb(
+                "\tp1->next=svPtr->nstart;\n" +
+                    "\tsvPtr->nstart=p1;\n"
+            )
+            g.xpxG++
+
+            if (g.xdG[g.xpxG.toInt()] != ')' &&
+                g.xdG[g.xpxG.toInt()] != NUL_CM
+            ) {
+                g.xpxG++
+                continue // goto new2;
+            }
+
+            cmOutZb("\tsym_(7,(UNS) \"\",(UNS) \"\",svPtr); // new except (...) \n")
+            cmOutZb("\t}\n")
+            g.ExecSym[g.ExecX.toInt()] = 1
+            if (g.ExecX == 0.toShort()) {
+                cmOutZb("\tif (_doStx == 0) ")
+                cmOutZb("\t_doStackN[_doStx-1]=1;\n")
+            }
+
+            if (g.POST_flg != 0.toShort()) {
+                cmOutZb("\t} /* post conditional new return*/\n")
+                g.POST_flg = 0
+            }
+
+            g.xpxG++
+            return 0 // goto next_cmnd;
+        }
+    }
+
+    // Push locals inclusive
+
+    g.ExecSym[g.ExecX.toInt()] = 1
+
+    if (g.POST_flg != 0.toShort()) {
+        cmOutZb("\t} /* post conditional new push */\n")
+        g.POST_flg = 0
+    }
+
+    // exports: fall-through-only label above new3 (dead, ledgered)
+
+    // new3:
+    while (true) {
+        g.t0pxG = 1
+        g.t2G = 1
+        g.retz = 'N'.code.toShort()
+
+        returnCode = set_code('s'.code) // goto set;
+
+        if (returnCode == PARSE_ERROR) return PARSE_ERROR
+        if (returnCode == ARG_LIST_ERROR) return ARG_LIST_ERROR
+        if (returnCode == NO_GLOBAL_PERMITTED) return NO_GLOBAL_PERMITTED
+        if (returnCode == MEM_ERROR) return MEM_ERROR
+        if (returnCode == TOO_MANY_LHS) return TOO_MANY_LHS
+        if (returnCode == ABRTX) return ABRTX
+
+        // new1_return:
+        var vdStr = cStringOf(g.vdG)
+        if (vdStr == "atmp") {
+            cmOutZb("\tkeyfix(atmp);\n")
+        } else {
+            writeC(g.vdG, "\"" + vdStr + "\"")
+        }
+
+        vdStr = cStringOf(g.vdG)
+        if (g.exportflag != 0.toShort()) {
+            cmOutZb(
+                "\tsym_(102, (UNS) " + vdStr +
+                    ", (UNS) \"\",svPtr); // mark copy flag\n"
+            )
+        } else {
+            cmOutZb(
+                "\tsym_(100,(UNS) " + vdStr +
+                    ",(UNS) \"\",svPtr); // create new variable at this level\n"
+            )
+        }
+        g.xpxG++
+
+        if (g.xdG[g.xpxG.toInt()] != ' ' &&
+            g.xdG[g.xpxG.toInt()] != NUL_CM
+        ) {
+            g.xpxG++
+            continue // goto new3;
+        }
+
+        while (g.xdG[g.xpxG.toInt()] != ' ' &&
+            g.xdG[g.xpxG.toInt()] != NUL_CM
+        ) {
+            g.xpxG++
+        }
+        return 0 // goto next_cmnd;
+    }
 }
 
 // int lock_code() - compiler-lock.c. Owner: compiler-lock.c::
-// lock_code (roster 116, batch 4, pending). TODO stub (h014).
+// lock_code (roster 102 in the R4 roster, units row 116).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 102):
+// compiler-lock.c::lock_code (62 LOC; the DOC twin LockCode.kt):
+// the argumentless form emits the unlock-cleanup scaffolding;
+// each lock argument parses the +/- prefix, requires the
+// caret, delegates the item to set_code(SET=='s'), emits keyfix
+// and the optional timeout compare, chains comma arguments.
+// Emitted C text byte-identical (the makeLock emission keeps
+// the Lf and to operands exactly); LockFlag/dirflg ride the
+// :137/:170 CompilerGlobalsExt seats.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 81/56
+// hit-adapt (the CompilerState carrier rides CompilerGlobalsExt
+// - LockFlag Short, dirflg Char, retz Short, t2G/t0pxG Short);
+// row 54 hit-reuse (cmOutZb emission fold); row 37 hit-reuse
+// (set_code REAL R4T2 render; parse_() REAL compiler-twin; the
+// pd1 window reads via pd1Str).
+// Vendor quirks kept: the goto lck1 re-entry of the
+// argumentless form renders as the gotoLck1 file-private flag;
+// the set_code return cascade drops only the 0 (fall-through to
+// lock_return per the vendor control flow); the trailing
+// return-0 fall-through kept.
+// Dafny: EXEMPT (C-text emission dispatcher; journal row).
 internal fun lock_code(): Int {
-    TODO("stub: owner compiler-lock.c::lock_code (roster 116, batch 4)")
+    val g = CompilerGlobalsExt
+    var returnCode: Int
+
+    // lock group
+    var Lf: Char = ' '
+    var to: String
+
+    if (g.xdG[g.xpxG.toInt()] == ' ' ||
+        g.xdG[g.xpxG.toInt()] == NUL_CM
+    ) { // no argument form
+        cmOutZb("\tMltoa(getpid(),(char *) atmp);\n")
+        cmOutZb(
+            "\tif (svPtr->LockDone) cleanLocks((char *) atmp); " +
+                "/* remove locks for this job */\n"
+        )
+        cmOutZb(
+            "\tsvPtr->LockDone = 0; /* indicates a lock has been " +
+                "performed */\n"
+        )
+        lockCodeGotoLck1 = true
+    }
+
+    while (true) {
+        if (lockCodeGotoLck1) {
+            lockCodeGotoLck1 = false
+        } else {
+            // NxtLckArg:
+            cmOutZb(
+                "\tsvPtr->LockDone = 1; /* indicates a lock has been " +
+                "performed */\n"
+            )
+            g.LockFlag = 1
+            g.retz = 'l'.code.toShort()
+            if (g.xdG[g.xpxG.toInt()] == '+' ||
+                g.xdG[g.xpxG.toInt()] == '-'
+            ) {
+                Lf = g.xdG[g.xpxG.toInt()]
+                g.xpxG++
+            } else {
+                Lf = ' '
+            }
+            if (g.xdG[g.xpxG.toInt()] != '^') {
+                return BAD_LOCK_CM // goto bad_lock;
+            }
+
+            returnCode = set_code('s'.code) // goto set;
+
+            if (returnCode == PARSE_ERROR) return PARSE_ERROR
+            if (returnCode == ARG_LIST_ERROR) return ARG_LIST_ERROR
+            if (returnCode == NO_GLOBAL_PERMITTED) return NO_GLOBAL_PERMITTED
+            if (returnCode == MEM_ERROR) return MEM_ERROR
+            if (returnCode == TOO_MANY_LHS) return TOO_MANY_LHS
+            if (returnCode == ABRTX) return ABRTX
+        }
+
+        // lock_return:
+        cmOutZb("\tkeyfix(" + cStringOf(g.vdG) + ");\n")
+
+        to = "NULL"
+        if (g.xdG[g.xpxG.toInt() + 1] == ':') { // timeout
+            g.t2G = 1
+            g.xpxG += 2
+            g.ierr = parse_().toShort()
+            if (g.ierr.toInt() != 0) return PARSE_ERROR // goto parse_err;
+            cmOutZb(
+                " // TIMEOUT REQUESTED FOR " + pd1Str(g.sdlim.toInt()) +
+                " SECONDS\n"
+            )
+            to = pd1Str(g.sdlim.toInt())
+            g.xpxG--
+        }
+
+        cmOutZb("\tMltoa(getpid(),atmp);\n")
+        cmOutZb(
+            "\tif (strcmp((const char *) makeLock((char *) " +
+            cStringOf(g.vdG) +
+            ",(char *) \"1\", (char *) atmp,'" + Lf + "',(char *) " + to +
+            "),(const char *) \"1\")==0) svPtr->tpx=1; else svPtr->tpx=0;\n"
+        )
+
+        // lck1:
+        g.xpxG++
+        g.dirflg = NUL_CM
+        if (g.xdG[g.xpxG.toInt()] == ',') {
+            g.xpxG++
+            continue // goto NxtLckArg;
+        }
+
+        if (g.xdG[g.xpxG.toInt()] == NUL_CM ||
+            g.xdG[g.xpxG.toInt()] == ' ' ||
+            g.xdG[g.xpxG.toInt()] == '\t'
+        ) {
+            if (g.POST_flg != 0.toShort()) {
+                cmOutZb("\t} /* post conditional in break */\n")
+                g.POST_flg = 0
+            }
+            return 0 // goto next_cmnd;
+        }
+
+        return 0 // goto next_cmnd;
+    }
 }
 
 // int if_code() - compiler-if.c. Owner: compiler-if.c::if_code
-// (roster 54, batch 2, pending). TODO stub (h014).
+// (roster 41 in the R4 roster, units row 54).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 41):
+// compiler-if.c::if_code (67 LOC; the DOC twin IfCode.kt):
+// the no-argument form, the at-test indirection form, and the
+// parse_ shape with the if_again/if_structure goto pair
+// linearized (backward goto -> while(true), forward goto ->
+// atStructure flag fallthrough). The if_structure tpx set and
+// the Blocks[IF_flg]=CMD_IF ride the CompilerGlobalsExt seats.
+// The emitted dollar bytes (the \u0024Test / \u0024test
+// literals) keep the u0024 escape per the grammar-collision
+// rule.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 81/56
+// hit-adapt (CompilerState -> CompilerGlobalsExt: tpxG/t2G/
+// POST_flg Short, IF_flg Int, Blocks ShortArray); row 54
+// hit-reuse (cmOutZb/interpretCm file-local folds, linepad
+// REAL); row 37 hit-reuse (parse_() REAL twin; Extract2 RAISED
+// extract2C stub - the numcomp2 arm raises, disclosed; atTest
+// RAISED roster-109 stub - the indirect arm raises, disclosed;
+// atCopy REAL).
+// Vendor quirks kept: the commented numcomp fossil (lines 81-83
+// of the vendor) kept as a comment; the 1856 post-conditional
+// fossil kept; the IF_flg++ non-brace arm kept.
+// Dafny: EXEMPT (C-text emission dispatcher; journal row).
 internal fun if_code(): Int {
-    TODO("stub: owner compiler-if.c::if_code (roster 54, batch 2)")
+    val g = CompilerGlobalsExt
+    var atStructure = false
+
+    while (true) {
+        if (!atStructure) {
+            if (g.xdG[g.xpxG.toInt()] == ' ' ||
+                g.xdG[g.xpxG.toInt()] == NUL_CM
+            ) {
+                // no argument form
+                g.xpxG++
+                cmOutZb("\tif (svPtr->tpx) {\n")
+                g.IF_flg++
+                return 0 // goto next_cmnd;
+            }
+
+            g.at_flg = atTest(
+                g.xdG, g.pd1, g.lines, g.xpxG.toInt()
+            ).toShort()
+
+            if (g.at_flg.toInt() == -1) return ABRTX // goto abrtx;
+
+            if (g.at_flg != 0.toShort()) {
+                val tmp = CharArray(1024)
+
+                writeC(tmp, "i ")
+                atCopy(g.at_flg.toInt(), tmp)
+
+                interpretCm(cStringOf(tmp))
+
+                g.xpxG = g.at_flg.toLong()
+
+                if (g.POST_flg != 0.toShort()) {
+                    cmOutZb("\t} /* post conditional 1856*/\n")
+                    g.POST_flg = 0
+                }
+
+                val nEmit = cmOutZb("\tif (svPtr->tpx) {")
+                linepad(nEmit, "Test if expression true")
+
+                atStructure = true // goto if_structure;
+            }
+        }
+
+        if (!atStructure) {
+            // if_again:
+            g.t2G = 1
+            g.ierr = parse_().toShort()
+            if (g.ierr.toInt() != 0) return PARSE_ERROR // goto parse_err;
+
+            cmOutZb(
+                "\tsvPtr->tpx = 0; //Default \u0024Test indicator\n"
+            )
+
+            // vendor commented fossil (lines 81-83), kept verbatim:
+            //   fprintf (Out, "\tif (numcomp((UNS) %s, "
+            //                     "(UNS) \"0\")) { // Test if true \n",
+            //                     Extract2(&pd1[sdlim]));
+
+            cmOutZb(
+                "\tif (numcomp2((UNS) " +
+                    extract2C(g.pd1, g.sdlim.toInt()) +
+                    " )) { // Test if true \n"
+            )
+
+            cmOutZb(
+                "\tsvPtr->tpx = 1; // \u0024test becomes true\n"
+            )
+
+            atStructure = true // if_structure:
+            g.tpxG = 1
+        } else {
+            g.tpxG = 1
+        }
+
+        if (g.xdG[g.xpxG.toInt() + 1] != '{') g.IF_flg++
+
+        if (g.IF_flg > 0) {
+            g.ForBlocks[g.IF_flg] = g.ForBlocks[g.IF_flg - 1]
+        }
+
+        g.Blocks[g.IF_flg] = CMD_IF.code.toShort()
+
+        if (g.xdG[g.xpxG.toInt()] == ',') {
+            g.xpxG++
+            atStructure = false
+            continue // goto if_again;
+        }
+
+        return 0 // goto next_cmnd;
+    }
 }
 
-// int for_code() - compiler-for.c. Owner: compiler-for.c::for_code
-// (roster 122, batch 4, pending). TODO stub (h014).
+// int for_code() - compiler-for.c. Owner: compiler-for.c::
+// for_code (roster 96 in the R4 roster, units row 122).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 96):
+// compiler-for.c::for_code (232 LOC; the DOC twin ForCode.kt):
+// the argumentless form, the list-argument roster, the
+// dollar-while case (the skip-while01 fold), the
+// function-valued start/increment cases (for_fcn_flg / the
+// one_arg fcn section), the increment parse, the optional
+// limit, the float/integer incr-decr direction emission pair,
+// the loop init emission family (cvar decl vs sym_), the limit
+// numcomp emissions, the singles comma chain (the DEAD
+// post-goto SinglesFlg check ledgered, not rendered), the
+// setjmp scaffolding A/B arms (the f264 quirk: the
+// for_mult>=0 arm's SECOND line prints forx, not for_mult -
+// kept verbatim), the ForBlocks/Blocks close with the
+// LineNumber emission. The m2522..m2771 f-number fossils and
+// the 2518/2559/2613/2618/264/273/2725/2743/2758/2767 anchors
+// are emitted byte-identical; the two UNUSED-VARARG warts land
+// identical bytes (ledgered).
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows
+// 81/56 hit-adapt (for_fcn_flg/for_fcn_flg2/forxFLG/forLine/
+// forx/forxmax Int, for_mult/SinglesFlg Short, forv
+// CharArray(256), FOR_limit Int - the :110-:151 anchors); row
+// 54 hit-reuse (cmOutZb/linepad folds); row 37 hit-reuse
+// (parse_() REAL twin; cvar REAL; Extract2 RAISED extract2C -
+// the init/incr/limit value emissions raise, disclosed).
+// Vendor quirks kept: the argumentless-form IF_flg++ vendor
+// comment ("what is this?"); the f264 second-line forx print;
+// the dollar bytes of the emitted dcomments via u0024 escapes.
+// Dafny: EXEMPT (C-text emission dispatcher; journal row).
 internal fun for_code(): Int {
-    TODO("stub: owner compiler-for.c::for_code (roster 122, batch 4)")
+    val g = CompilerGlobalsExt
+    g.for_fcn_flg = 0
+    g.for_fcn_flg2 = 0
+    g.forxFLG = 1
+    g.forLine = 1
+    if (g.xdG[g.xpxG.toInt()] == ' ') { // argumentless form
+        linepad(
+            cmOutZb("\twhile(1) {"),
+            "Argumentless FOR"
+        )
+        if (g.xdG[g.xpxG.toInt() + 1] != '{') {
+            g.IF_flg++ // what is this? (vendor comment kept)
+        }
+        return 0 // goto next_cmnd;
+    }
+
+    g.for_mult = -1
+    g.SinglesFlg = 0
+
+    // for_again:
+    while (true) {
+        g.t0pxG = 1
+
+        var skipWhile01 = false
+        var gotoSingles = false
+
+        if (g.xdG[g.xpxG.toInt()] == '\u0024') {
+            // while case - no start, no finish
+            writeC(g.forv, "")
+            g.forx++
+            if (g.forx > g.forxmax) {
+                g.forxmax = g.forx
+            }
+
+            // empty string limit
+            cmOutZb("\tstrcpy(for" + g.forx + "_lim, \"\");\n")
+
+            skipWhile01 = true // goto while01;
+        }
+
+        if (!skipWhile01) {
+            // check if FOR variables allocated
+            g.ierr = parse_().toShort()
+            if (g.ierr.toInt() != 0) return PARSE_ERROR // goto parse_err;
+
+            g.forx++
+            if (g.forx > g.forxmax) {
+                g.forxmax = g.forx
+            }
+
+            cmOutZb("\tstrcpy(for" + g.forx + "_lim, \"\");\n")
+
+            g.xpxG += 2
+            // retain loop index variable name
+            writeC(
+                g.forv,
+                cstringAtCm(g.v1dG, 1)
+            )
+        }
+
+        // for_again2:
+        forAgain2@ while (true) {
+            var oneArgFcn = false
+
+            if (!skipWhile01) {
+                skipWhile01 = false
+
+                if (g.xdG[g.xpxG.toInt()] == '\u0024') {
+                    // for i=\u0024xxx(aaa) case (vendor comment)
+                    g.for_fcn_flg = 1 // a function
+                    g.for_fcn_flg2 = 1
+
+                    if (cvar(cStringOf(g.forv)) != 0) {
+                        // the vendor empty statement - the if-else
+                        // cvar split kept
+                    } else {
+                        cmOutZb(
+                            "\tsym_(SYMSTORE, (UNS) \"" +
+                                cStringOf(g.forv) +
+                                "\", (UNS) \"\", svPtr); // init \u0024" +
+                                " case 2518 \n"
+                        )
+                    }
+
+                    cmOutZb("\n")
+                    cmOutZb("For_Group" + g.forx + ": // m2522\n\n")
+                }
+
+                g.t2G = 1
+                g.t0pxG = 0
+                g.ierr = parse_().toShort()
+                if (g.ierr.toInt() != 0) return PARSE_ERROR
+
+                if (g.for_fcn_flg != 0) {
+                    oneArgFcn = true // goto one_arg;
+                } else {
+                    // initial index value
+                    cmOutZb(
+                        "\tstrmove((UNS) for" + g.forx +
+                            "_init, (UNS) " + extract2C(g.pd1, g.sdlim.toInt()) + "); // init value m2534\n"
+                    )
+
+                    if (g.xdG[g.xpxG.toInt()] == ',' ||
+                        g.xdG[g.xpxG.toInt()] == NUL_CM ||
+                        g.xdG[g.xpxG.toInt()] == ' '
+                    ) {
+                        cmOutZb(
+                            "\tsym_(SYMSTORE, (UNS) \"" +
+                                cStringOf(g.forv) +
+                                "\",(UNS) for" + g.forx +
+                                "_init, svPtr); // init list loop variable\n"
+                        )
+                        g.SinglesFlg = 1
+                        gotoSingles = true // goto singles;
+                    } else {
+                        if (g.xdG[g.xpxG.toInt()] != ':') {
+                            return ARG_LIST_ERROR // goto arg_list_error;
+                        }
+
+                        g.for_fcn_flg = 0 // is the increment a function?
+                        g.t2G = 1
+                        g.xpxG++
+                    }
+                }
+            } else {
+                skipWhile01 = false
+            }
+
+            if (!gotoSingles && !oneArgFcn) {
+                // while01:
+                if (g.xdG[g.xpxG.toInt()] == '\u0024') {
+                    g.for_fcn_flg = 1 // incr is a function
+
+                    if (strlenC(g.forv) != 0) {
+                        if (cvar(cStringOf(g.forv)) != 0) {
+                            cmOutZb(
+                                "\tstrcpy(" + cStringOf(g.forv) +
+                                    ",for" + g.forx + "_init); // init 2559\n"
+                            )
+                        } else {
+                            cmOutZb(
+                                "\tsym_(SYMSTORE,(UNS) \"" +
+                                    cStringOf(g.forv) +
+                                    "\", (UNS) for" + g.forx +
+                                    "_init, svPtr); // init m2564 \n"
+                            )
+                        }
+                    }
+                    cmOutZb("For_Group" + g.forx + ": // m2566\n")
+                }
+
+                g.t2G = 1
+                g.t0pxG = 0
+
+                g.ierr = parse_().toShort()
+                if (g.ierr.toInt() != 0) return PARSE_ERROR
+
+                // increment amount
+                cmOutZb(
+                    "\tstrmove( (UNS) for" + g.forx +
+                        "_incr, (UNS) " + extract2C(g.pd1, g.sdlim.toInt()) + "); // inc/dec m2575\n"
+                )
+
+                if (g.xdG[g.xpxG.toInt()] != ':') {
+                    g.FOR_limit = 0 // no upper limit
+                } else {
+                    g.t2G = 1
+                    g.xpxG++
+                    g.ierr = parse_().toShort()
+                    if (g.ierr.toInt() != 0) return PARSE_ERROR
+                    // upper limit
+                    cmOutZb(
+                        "\tstrmove((UNS) for" + g.forx +
+                            "_lim, (UNS) " + extract2C(g.pd1, g.sdlim.toInt()) + "); // limit value\n"
+                    )
+                    g.FOR_limit = 1
+                }
+            }
+
+            if (g.for_fcn_flg == 0) {
+                // extract and setup increment/decrement
+                cmOutZb(
+                    "\n\tif (strchr((char *) for" + g.forx +
+                        "_incr, '.')) // inc/dec is float\n" +
+                        "\t\tfor" + g.forx + "F = atof(for" + g.forx +
+                        "_incr) < 0.0 ? 1 : 0;" + " // incr or decr?\n"
+                )
+
+                cmOutZb(
+                    "\telse // inc/dec is integer\n" +
+                        "\t\tfor" + g.forx + "F = atol(for" + g.forx +
+                        "_incr) < 0 ? 1 : 0;" + " // incr or decr?\n"
+                )
+
+                // start loop and init loop variable
+                if (cvar(cStringOf(g.forv)) != 0) {
+                    cmOutZb(
+                        "\n\tfor (\tstrcpy(" + cStringOf(g.forv) +
+                            ", for" + g.forx + "_init); // init 2613\n"
+                    )
+                } else {
+                    cmOutZb(
+                        "\n\tfor ( sym_(SYMSTORE, (UNS) \"" +
+                            cStringOf(g.forv) +
+                            "\", (UNS) for" + g.forx +
+                            "_init, svPtr); // init 2618\n"
+                    )
+                }
+
+                // if there is a limit
+                cmOutZb("\n")
+
+                if (g.FOR_limit != 0) {
+                    if (cvar(cStringOf(g.forv)) != 0) {
+                        cmOutZb(
+                            "\t\tfor" + g.forx + "F ? \n" +
+                                " numcomp((UNS) " + cStringOf(g.forv) +
+                                ", (UNS) for" + g.forx + "_lim) >= 0\n : \n" +
+                                " numcomp((UNS) " + cStringOf(g.forv) +
+                                ", (UNS) for" + g.forx + "_lim) <= 0; \n\n"
+                        )
+                    } else {
+                        cmOutZb(
+                            "\t\tfor" + g.forx + "F ? // loop limit test direction\n" +
+                                "\t\t\tnumcomp((UNS) sym_(11, (UNS) \"" +
+                                cStringOf(g.forv) + "\", \n" +
+                                "\t\t\t\t _dummy, svPtr),\n" +
+                                "\t\t\t\t(UNS) for" + g.forx +
+                                "_lim) >= 0 // GE limit value?\n" +
+                                "\t: // ternary operator\n" +
+                                "\t\t\tnumcomp((UNS) sym_(11, (UNS) \"" +
+                                cStringOf(g.forv) + "\", \n" +
+                                "\t\t\t\t_dummy,svPtr),\n" +
+                                "\t\t\t\t(UNS) for" + g.forx +
+                                "_lim) <= 0; // LE limit value\n\n"
+                        )
+                    }
+                } else {
+                    // no limit
+                    cmOutZb("\t\t1;  // limit expression - no limit\n\n")
+                }
+
+                // increment or decrement
+                if (cvar(cStringOf(g.forv)) != 0) {
+                    cmOutZb(
+                        "\tadd(" + cStringOf(g.forv) +
+                            ", for" + g.forx + "_incr, " +
+                            cStringOf(g.forv) + ")\n\t)\n\n"
+                    )
+                } else {
+                    cmOutZb(
+                        "\t\tadd( sym_(11, (UNS) \"" +
+                            cStringOf(g.forv) +
+                            "\", _dummy, svPtr), // inc/dec loop var\n" +
+                            "\t\t\tfor" + g.forx +
+                            "_incr, (char *) _dummy),\n" +
+                            "\t\tsym_(SYMSTORE, (UNS) \"" +
+                            cStringOf(g.forv) +
+                            "\", (UNS) _dummy, svPtr) ) // store rslt\n\n"
+                    )
+                }
+            }
+
+            if (!gotoSingles) {
+                // function increment section (one_arg fcn arm)
+                if (strlenC(g.forv) != 0 && g.for_fcn_flg2 == 0) {
+                    if (cvar(cStringOf(g.forv)) != 0) {
+                        cmOutZb(
+                            "\tstrcpy(" + cStringOf(g.forv) +
+                                ",for" + g.forx +
+                                "_incr); // set loop variable m2711\n"
+                        )
+                    } else {
+                        cmOutZb(
+                            "\tsym_(SYMSTORE, (UNS) \"" +
+                                cStringOf(g.forv) +
+                                "\", (UNS) for" + g.forx +
+                                "_incr, svPtr); // set loop variable m2719\n"
+                        )
+                    }
+
+                    cmOutZb(
+                        "\tif (strcmp( for" + g.forx + "_incr, for" + g.forx +
+                            "_lim) == 0) goto For" + g.forx +
+                            "Exit; // exit if match 2725\n\n"
+                    )
+                } else if (strlenC(g.forv) != 0 && g.for_fcn_flg2 != 0) {
+                    // declared or regular variable?
+                    if (cvar(cStringOf(g.forv)) != 0) {
+                        // declared
+                        cmOutZb(
+                            "\tstrcpy(" + cStringOf(g.forv) +
+                                ", CSTR " + extract2C(g.pd1, g.sdlim.toInt()) +
+                                "); // set loop dcl var \u0024 case\n"
+                        )
+
+                        cmOutZb(
+                            "\tif (strcmp( (char *) " +
+                                extract2C(g.pd1, g.sdlim.toInt()) +
+                                ", \"0\") == 0 || strlen( (const char *) " +
+                                extract2C(g.pd1, g.sdlim.toInt()) + ") == 0 ) \n" +
+                                "\t\tgoto For" + g.forx +
+                                "Exit; // exit if match 2743\n"
+                        )
+                    } else {
+                        // regular
+                        cmOutZb(
+                            "\tsym_(SYMSTORE, (UNS) \"" +
+                                cStringOf(g.forv) +
+                                "\", (UNS) " + extract2C(g.pd1, g.sdlim.toInt()) +
+                                ", svPtr); // set loop variable m2752\n"
+                        )
+
+                        cmOutZb(
+                            "\tif (strlen( (const char *) " +
+                                extract2C(g.pd1, g.sdlim.toInt()) +
+                                ") == 0 ) goto For" + g.forx +
+                                "Exit; // exit if empty 2758\n"
+                        )
+                    }
+                } else {
+                    cmOutZb(
+                        "\tif (strcmp( for" + g.forx + "_incr, \"0\")==0 || " +
+                            "strlen(for" + g.forx + "_incr)==0 ) goto For" +
+                            g.forx + "Exit; // exit if match 2767\n"
+                    )
+                }
+
+                cmOutZb(
+                    "\tif ( setjmp( for" + g.forx + "J ) == 0 ) goto For" +
+                        g.forx + "; \n"
+                )
+
+                cmOutZb("\tgoto For_Group" + g.forx + "; // m2771\n")
+            }
+
+            if (g.for_fcn_flg == 0) {
+                // singles:
+                if (g.for_mult >= 0) {
+                    cmOutZb(
+                        "\t\tif ( (_i = setjmp(for" + g.for_mult +
+                            "J)) == 0) goto For" + g.for_mult +
+                            "; // else continue\n"
+                    )
+
+                    // f264 quirk: the second line prints forx, not
+                    // for_mult (vendor verbatim)
+                    cmOutZb(
+                        "\telse if (_i == 100) goto For" + g.forx +
+                            "Exit; // f264\n\n"
+                    )
+                } else {
+                    cmOutZb(
+                        "\t\tif ((_i = setjmp(for" + g.forx +
+                            "J)) == 0) goto For" + g.forx +
+                            "; // else continue\n\n"
+                    )
+
+                    cmOutZb(
+                        "\telse if (_i == 100) goto For" + g.forx +
+                            "Exit; // f273\n\n"
+                    )
+                }
+
+                if (g.xdG[g.xpxG.toInt()] == ',') {
+                    g.xpxG++
+                    g.for_mult = g.forx.toShort()
+                    continue@forAgain2 // goto for_again2;
+
+                    // the vendor's dead post-goto SinglesFlg check
+                    // is ledgered in the banner, not rendered
+                }
+            }
+
+            if (g.xdG[g.xpxG.toInt()] == ' ' ||
+                g.xdG[g.xpxG.toInt()] == NUL_CM ||
+                g.xdG[g.xpxG.toInt()] == '\t'
+            ) {
+                if (g.xdG[g.xpxG.toInt() + 1] != '{') {
+                    g.IF_flg++
+                }
+
+                if (g.for_mult >= 0) {
+                    g.ForBlocks[g.IF_flg] = g.for_mult
+
+                    cmOutZb(
+                        "\tgoto For" + g.for_mult +
+                            "Exit; // done: bypass block \n\n"
+                    )
+
+                    cmOutZb(
+                        "For" + g.for_mult +
+                            ": // for loop entry point A\n\n"
+                    )
+
+                    g.ForBlocks[g.IF_flg] = g.forx.toShort()
+                    g.Blocks[g.IF_flg] = CMD_FOR.code.toShort()
+                } else {
+                    cmOutZb(
+                        "\tgoto For" + g.forx +
+                            "Exit; // bypass block \n\n"
+                    )
+
+                    cmOutZb(
+                        "For" + g.forx +
+                            ": // for loop body entry point B\n\n"
+                    )
+
+                    g.ForBlocks[g.IF_flg] = g.forx.toShort()
+                    g.Blocks[g.IF_flg] = CMD_FOR.code.toShort()
+                }
+
+                cmOutZb(
+                    "\tdo { // for loop body\n\t\tsvPtr->LineNumber = " +
+                        g.lines + "; \n"
+                )
+
+                return 0 // goto next_cmnd;
+            }
+
+            return ARG_LIST_ERROR // goto arg_list_error;
+        }
+    }
+}
+
+// int doty(int) - compiler-doty.c. Owner: compiler-doty.c::doty
+// (roster 101 in the R4 roster, units row 117).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 101):
+// compiler-doty.c::doty (27 LOC; the DOC twin Doty.kt):
+// the dotted-Do block indent/un-indent manager - on entering a
+// dotted level it emits the block-bypass/entry scaffolding and
+// pushes the Exec level; on un-indenting it emits the while-zero
+// closers and the longjmp returns. The vendor pointer-out
+// family (ExecLevel/ExecName/pd1Last/ExecX) rides the
+// CompilerGlobalsExt scalar seats (the DOC twin's holder arrays
+// fold to the singletons; the short externs widen explicitly).
+// LevCheck is the REAL CompilerMumpsMisc render; epi/EP are
+// the real compiler epilogue emitters of this arm.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 81/56
+// hit-adapt (the CompilerState carriers -> CompilerGlobalsExt
+// scalars - ExecLevel/ExecName/ExecX/DoRetX Short, DoRet/
+// ExecStack/ExecSym ShortArray, pd1Last Short); row 54
+// hit-reuse (cmOutZb emission fold).
+// Vendor quirks kept: the "preceeding" typo byte-identical;
+// the ExecStack[(*ExecX)++]=(*ExecName)++ double
+// post-increment split into explicit steps (values identical,
+// ledgered); the un-indent Do_Block_Bypass emission passes
+// ExecStack[*ExecX] TWICE but consumes one percent-d (the
+// extra argument is a vendor fossil, ledgered).
+// Dafny: EXEMPT (C-text emission dispatcher; journal row).
+internal fun doty(j: Int): Int {
+    val g = CompilerGlobalsExt
+    if (g.ExecLevel == (j - 1).toShort()) { // indenting
+
+        if (LevCheck(g.ExecName, g.DoRetX, g.DoRet) != 0) {
+            System.out.print("\n*** Indentation without preceeding Do\n")
+            g.pd1Last = g.pd1cur
+            return 99
+        }
+
+        cmOutZb(
+            "\tgoto Do_Block_Bypass" + g.ExecName +
+            "; // C3551 bypass indented group\n"
+        )
+        cmOutZb("\n//-------------------------------------\n")
+        cmOutZb("Do_Block_Entry" + g.ExecName + ":; // Enter Do Block\n")
+        cmOutZb("-------------------------------------\n\n")
+
+        // ExecStack[(*ExecX)++] = (*ExecName)++;  (split, see header)
+        g.ExecStack[g.ExecX.toInt()] = g.ExecName
+        g.ExecX = (g.ExecX + 1).toShort()
+        g.ExecName = (g.ExecName + 1).toShort()
+
+        cmOutZb("do { /* dotted indent entry */\n")
+        g.ExecLevel = j.toShort()
+
+    } else if (g.ExecLevel > j) { // un-indenting
+
+        while (g.ExecLevel > j) {
+            cmOutZb(
+                "\t} while (0); /* dotted un-indent " +
+                (g.ExecX - 1) + " */\n"
+            )
+            if (g.ExecSym[g.ExecX.toInt()].toInt() != 0) {
+                g.ExecSym[g.ExecX.toInt()] = 0
+            }
+
+            g.ExecX = (g.ExecX - 1).toShort()
+            cmOutZb(
+                "\tlongjmp(Efor" + g.ExecStack[g.ExecX.toInt()] +
+                "J,99); /* return */\n"
+            )
+            // vendor passes ExecStack[*ExecX] twice, consumes once
+            cmOutZb(
+                "\n\tDo_Block_Bypass" + g.ExecStack[g.ExecX.toInt()] +
+                ": ; // D3607 \n"
+            )
+
+            g.ExecLevel = (g.ExecLevel - 1).toShort()
+        }
+
+        g.ExecLevel = j.toShort()
+    }
+
+    return 0
+}
+
+// void copyright_notice(FILE *) - compiler-copyright-notice.c.
+// Owner: compiler-copyright-notice.c::copyright_notice (roster
+// 48 in the R4 roster, units row 47).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 48):
+// compiler-copyright-notice.c::copyright_notice (36 LOC; the
+// DOC twin CopyrightNotice.kt): the generated-code banner -
+// the compiler id line, the ctime timestamp, the O'Kane
+// attribution block, the LGPL notice, byte-identical text.
+// The FILE* seat rides the Writer edge (h001); the Sysout
+// macro folds to the local helper (h002). The ctime fold is
+// the asctime layout with locale-fixed English month/day
+// names, UTC clock, documented divergence per the DOC twin.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 81/56
+// hit-adapt (the FILE* -> Writer edge); row 54 hit-reuse (the
+// Writer emission folds).
+// Vendor quirks kept: every banner line byte-identical
+// including the double-space before the newline of the
+// attribution line and the hyphen run of the final rule.
+// Dafny: EXEMPT (banner emission; journal row).
+internal fun copyright_notice(out: java.io.Writer) {
+    fun Sysout(x: String) {
+        try {
+            out.write(x)
+        } catch (e: java.io.IOException) {
+            // vendor ignores the fprintf return (failure is silent)
+        }
+    }
+
+    Sysout("// ==============================================================\n")
+    Sysout("//#* This module generated by Mumps Compiler\n")
+    out.write("//#* " + ctimeCm(System.currentTimeMillis()))
+    Sysout("//#* Portions of this code are part of the Mumps Compiler\n")
+    Sysout("//#* \n")
+    Sysout("//#* Copyright (C) 2000, 2001, 2002, 2003, 2004, 2005, \n")
+    Sysout("//#* 2010, 2017, 2020, 2022, 2024 by Kevin C. O'Kane  \n")
+    Sysout("//#* \n")
+    Sysout("//#* Kevin C. O'Kane, Ph.D.\n")
+    Sysout("//#* Professor Emeritus\n")
+    Sysout("//#* Computer Science Department\n")
+    Sysout("//#* University of Northern Iowa\n")
+    Sysout("//#* Cedar Falls, IA 50614-0507\n")
+    Sysout("//#* kc.okane@gmail.com\n")
+    Sysout("//#* okane@uni.edu\n")
+    Sysout("//#* https://threadsafebooks.com\n")
+    Sysout("//#* https://www.cs.uni.edu/~okane\n")
+    Sysout("//#* -----------------------------------\n")
+    Sysout("//#* \n")
+    Sysout("//#* Consult individual modules for copyright details\n")
+    Sysout("//#* The runtime libraries are covered by the following license:\n")
+    Sysout("//#*  \n")
+    Sysout("//#* This library is free software; you can redistribute it and/or\n")
+    Sysout("//#* modify it under the terms of the GNU Lesser General Public\n")
+    Sysout("//#* License as published by the Free Software Foundation; either\n")
+    Sysout("//#* version 2.1 of the License, or (at your option) any later version.\n")
+    Sysout("//#* \n")
+    Sysout("//#* This library is distributed in the hope that it will be useful,\n")
+    Sysout("//#* but WITHOUT ANY WARRANTY; without even the implied warranty of\n")
+    Sysout("//#* MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the GNU\n")
+    Sysout("//#* Lesser General Public License for more details.\n")
+    Sysout("//#* \n")
+    Sysout("//#* You should have received a copy of the GNU Lesser General Public\n")
+    Sysout("//#* License along with this library; if not, write to the Free Software\n")
+    Sysout("//#* Foundation, Inc., 59 Temple Place, Suite 330, Boston, MA  02111-1307  USA\n")
+    Sysout("//#* \n")
+    Sysout("//#* This code is unverified - use at your own risk \n")
+    Sysout("//#*==============================================================\n")
+    Sysout("\n")
+}
+
+// int abrtx() - compiler-abrtx.c. Owner: compiler-abrtx.c::abrtx
+// (roster 15 in the R4 roster, units row 18).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 15):
+// compiler-abrtx.c::abrtx (60 LOC; the DOC twin Abrtx.kt):
+// the compiler epilogue - warns when neither Zmain nor
+// Zfunction was seen, runs the epi/EP emitters, closes Out,
+// re-reads the intermediate output, splices INCLUDE files into
+// the final .cpp, removes the intermediate .m file and prints
+// the line counts. epi/EP are the REAL renders of this arm
+// (CompilerEpi/CompilerMumpsMisc); MAIN_flg/FCN_flg/F_flg/
+// ExitCode/pid/output_file/lines ride CompilerGlobalsExt.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 81/56
+// hit-adapt (the FILE* Out Writer edge, the drop-last-2
+// name-surgery fold over the String seat); row 54 hit-reuse
+// (the Reader/Writer splice per the DOC twin h001 divergence).
+// Vendor quirks kept: the vendor reassigns Out as a read
+// handle for the splice pass - the typed Writer carrier cannot
+// hold a Reader, so the splice reads through a local Reader on
+// the same file (h001, ledgered); fgets/println newline
+// semantics per the DOC twin; abort() renders as a thrown
+// RuntimeException after the vendor message; Remove maps to
+// File.delete (return unread, likewise here).
+// Dafny: EXEMPT (epilogue dispatcher; journal row).
+internal fun abrtx(): Int {
+    val g = CompilerGlobalsExt
+    if (g.MAIN_flg == 0.toShort() && g.FCN_flg == 0.toShort()) {
+        System.out.print("\n*** Warning: No Mumps Zmain or Zfunction\n")
+        g.ExitCode = 0
+    }
+
+    if (g.MAIN_flg != 0.toShort()) {
+        epi(g.ExecName, g.pid)
+        g.MAIN_flg = 0
+    } else {
+        if (g.FCN_flg != 0.toShort()) {
+            EP(1, g.ExecName, g.pid)
+            g.F_flg = 0
+            g.FCN_flg = 0
+        } else {
+            // vendor empty else branch, kept
+        }
+    }
+
+    var i = 0
+    g.Out?.close()
+    CompilerOutState.out = java.io.PrintWriter(java.io.Writer.nullWriter())
+    System.out.print((g.lines - 1).toString() + " lines of Mumps;\n")
+
+    // h001 divergence: the vendor reassigns Out as a read handle;
+    // the splice pass reads the same file through a local Reader.
+    val outReader = java.io.BufferedReader(java.io.FileReader(
+        cStringOf(g.output_file)))
+    val cppFile = cStringOf(g.output_file).dropLast(2) + ".cpp"
+    val finalW = java.io.PrintWriter(java.io.FileWriter(cppFile))
+    val momFile = java.io.File(cStringOf(g.output_file))
+    if (!momFile.exists()) {
+        System.out.print("Unable to open " + cStringOf(g.output_file) +
+            ". Check protections.\n")
+        throw RuntimeException("abrtx: unable to open " +
+            cStringOf(g.output_file))
+    }
+
+    while (true) {
+        val tmp2 = outReader.readLine() ?: break
+        i++
+        if (tmp2.startsWith("INCLUDE")) {
+            val incl = java.io.File(tmp2.substring(8))
+            if (incl.exists()) {
+                val r = java.io.BufferedReader(java.io.FileReader(incl))
+                while (true) {
+                    val incLine: String? = r.readLine()
+                    if (incLine == null) break
+                    i++
+                    finalW.println(incLine)
+                }
+                r.close()
+                incl.delete()
+            }
+            continue
+        }
+        finalW.println(tmp2)
+    }
+
+    outReader.close()
+    finalW.close()
+
+    val mFile = cStringOf(g.output_file).dropLast(2) + ".m"
+    java.io.File(mFile).delete()
+    System.out.print(i.toString() + " lines of C++ generated\n")
+
+    return g.ExitCode.toInt()
 }
 
 // void errmod_(int err) - compiler-sys1.c. Owner:
@@ -318,28 +1469,6 @@ internal fun for_code(): Int {
 // TODO stub (h014).
 internal fun errmod_(err: Int) {
     TODO("stub: owner compiler-sys1.c::errmod_ (roster 87, batch 3)")
-}
-
-// int doty(...) - compiler-doty.c. Owner: compiler-doty.c::doty
-// (roster 117, batch 4, pending). The vendor pointer-out family
-// (ExecLevel/ExecName/pd1Last/ExecX) rides the owner render.
-// TODO stub (h014, h020).
-internal fun doty(j: Int): Int {
-    TODO("stub: owner compiler-doty.c::doty (roster 117, batch 4)")
-}
-
-// void copyright_notice(FILE *) - compiler-copyright-notice.c.
-// Owner: compiler-copyright-notice.c::copyright_notice (roster
-// 47, batch 2, pending). The FILE* seat is the Writer edge.
-// TODO stub (h014, h001).
-internal fun copyright_notice(out: java.io.Writer) {
-    TODO("stub: owner compiler-copyright-notice.c::copyright_notice (roster 47, batch 2)")
-}
-
-// int abrtx() - compiler-abrtx.c. Owner: compiler-abrtx.c::abrtx
-// (roster 18, batch 1, pending). TODO stub (h014).
-internal fun abrtx(): Int {
-    TODO("stub: owner compiler-abrtx.c::abrtx (roster 18, batch 1)")
 }
 
 // int main(int argc, char *argv[]) - compiler-mumps.c:2
