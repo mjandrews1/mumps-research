@@ -1,9 +1,19 @@
 package daf
 
 /*
- * DAF batch-9 unit 273 (roster row 273; interp-native-btree.cpp::
- * <misc>, residue, LOC 84, score 11.2). Consult
+ * DAF batch-9 unit 273 (roster row 273; interp-native-btree.cpp::<misc>, residue, LOC 84, score 11.2). Consult
  * 2026-11-24T22:50:00Z.
+ *
+ * ADJUDICATION (2026-11-28, R3 tranche 2, roster row 252): the
+ * DAF coverage audit lists interp-native-btree.cpp::<misc> as
+ * no-render (row 252); that classification is a LINE-WRAP FALSE
+ * NEGATIVE - this render predates the audit, and the unit id
+ * sat wrapped across two header lines ("...interp-native-btree.cpp::"
+ * then "<misc>"), so the audit's contiguous-string grep missed
+ * it. The unit id is now contiguous above, matching the BOTH
+ * arm's row-252 evidence cite (both/InterpNativeBtreeMisc.kt).
+ * The 84-LOC prelude + helper-tail render below is UNCHANGED;
+ * this edit is a header-only adjudication, no body change.
  *
  * This roster row is the native btree TU FILE PRELUDE plus the
  * fold-in helper tail (memxmove, strxxcpy, flush, strxcmp,

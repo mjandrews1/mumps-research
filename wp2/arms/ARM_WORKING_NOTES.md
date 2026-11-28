@@ -12558,3 +12558,38 @@ SmithWaterman.kt), 68 globalClass.h (485 LOC, biggest), 81
 cppsysfunc.h, 70 errmod_ (folds to the emitInterpretDaf error
 ladder).
 
+(false negative); whole-arm gate clean (0 errors):
+
+- row 67 interp-arith.cpp::<misc> (118 LOC, crosswalk unit 90,
+  complex B3) -> InterpArithMisc.kt: comment-only leading
+  residue up to the Mltoa chunker cut (vendor line 83; the
+  DOC-arm congener doc/InterpArithMisc.kt renders the same
+  cut). Ledger: the six plain + four mumpsc includes mapped to
+  standing owners (DefinesMisc.kt, LibmpscppHMisc.kt,
+  NumSetupHMisc.kt R2T4, fcns.h per-unit consumer rule);
+  floatSize/intLong/NO/YES ledgered; GCVT arms resolved per
+  H-018 (live shape gcvt(x,8,a) = the %.8g sprintf fold, the
+  MpsAtan.kt:14 precedent); post-cut owner ledger: mltoaDaf
+  (InterpArithMltoa.kt:25, roster row 291), the Mps* renders,
+  floatstringDaf named-owner stub (Modulo.kt:49), multDaf
+  (Cannon.kt raised stub, the BOTH-audit's own cite for this
+  row). No Kotlin emitted (unit-155 disposition).
+
+- row 252 interp-native-btree.cpp::<misc> -> ADJUDICATED, no
+  new file: the DAF arm ALREADY renders this unit (batch-9
+  unit 273 at InterpNativeBtreeMisc.kt, 84-LOC prelude +
+  helper tail). The audit's DAF no-render classification is a
+  LINE-WRAP FALSE NEGATIVE: the unit id sat wrapped across
+  two KDoc header lines, so the contiguous-string grep missed
+  it (the BOTH arm's header is contiguous on one line, which
+  is why BOTH shows rendered at the same file). Header-only
+  edit: the unit id is now contiguous and a dated ADJUDICATION
+  note added; the 84-LOC render body is UNCHANGED.
+
+R3 progress: 7 of 13. Remaining: 71 bmg_fsearch (real render,
+interp-bmgsubs.c, BmgSearch.kt gotamatchD precedent), 75
+RunMumps (real render, libmpscpp.cpp), 83 Cost (costSwD
+promotion candidate in SmithWaterman.kt), 68 globalClass.h
+(485 LOC, biggest), 81 cppsysfunc.h, 70 errmod_ (folds to the
+emitInterpretDaf error ladder).
+
