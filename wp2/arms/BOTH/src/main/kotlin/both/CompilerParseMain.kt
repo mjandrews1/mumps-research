@@ -224,6 +224,18 @@ private val OPERAND_CP = intArrayOf(
 // file-private here, the cStringOf/writeC offset-0 seats live
 // in BothCRuntime)
 
+// strncmp at offset (the CstringOps.strncmpAt fold; the
+// R4T2 Expand* completions)
+private fun strncmpAtS(buf: CharArray, off: Int, s: String, n: Int): Int {
+    for (k in 0 until n) {
+        val a = buf[off + k]
+        val b = if (k < s.length) s[k] else NUL
+        if (a != b) return a.code - b.code
+        if (a == NUL) return 0
+    }
+    return 0
+}
+
 // strcpy at offset: src bytes plus the NUL
 private fun copyAtS(dst: CharArray, off: Int, src: String) {
     for (k in src.indices) dst[off + k] = src[k]
@@ -2070,6 +2082,15 @@ private class ParseCPCtx {
 // "roster 248" pin was the DOC-arm roster number, the C-015
 // mislabel family; the BOTH roster id is 277); the WriteCode
 // g.ierr = parse_() call sites bind here by arity.
+//
+// R4 stub-completion claim-id edit (2026-11-28, R4 tranche 2,
+// roster row 248): compiler-parse.c::parse_ - the audit CSV row
+// 248 (BOTH arm, "stub (CompilerParseMain)") is stale evidence:
+// the render is COMPLETE at this seat (the body above; the CSV
+// phantom-evidence family, the row-252 precedent). This claim id
+// is added so the C-021 claim-based re-audit finds the row-248
+// completion here; no body change. Dafny: EXEMPT (claimed;
+// journal row).
 internal fun parse_(): Int = ParseCPCtx().run()
 
 // int patrn1(short * jpx, short * ernbr) - owner:
@@ -2082,40 +2103,579 @@ internal fun patrn1(jpx: ShortArray, ernbr: ShortArray) {
 }
 
 // void fixstr(unsigned char * bd) - owner:
-// compiler-parse.c::fixstr, roster 7 batch 1. TODO-stub (h014);
-// releases at its own render.
+// compiler-parse.c::fixstr, roster 7 batch 1.
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 26):
+// compiler-parse.c::fixstr (25 LOC; the DOC twin Fixstr.kt):
+// escape pass over a NUL-terminated CharArray (H-007 buffer
+// role: in-place scratch): double quote, single quote and
+// backslash each gain a leading backslash into the tmp ledger,
+// then the result is copied back in place. Loop shape kept
+// verbatim (the vendor's comma-free if-continue ladder).
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log row 81
+// hit-adapt (the unsigned char a[] carrier keeps the CharArray
+// seat of the call sites; the 1024 tmp ledger is the H-007
+// in-place scratch fold); row 37 hit-reuse (the strcpy-back
+// renders as the copyAtS/cstringAt seat pair of this file, the
+// cStringOf/writeC family precedent).
+// Vendor quirks kept: none beyond the escape triple (the
+// ladder order quote/quote/backslash is the vendor order).
+// Dafny: EXEMPT (in-place buffer escape pass; journal row).
 internal fun fixstr(bd: CharArray) {
-    TODO("stub: owner compiler-parse.c::fixstr (roster 7, batch 1)")
+    val tmp = CharArray(1024)
+    var i = 0
+    var j = 0
+
+    while (bd[i] != NUL) {
+        if (bd[i] == '"') {
+            tmp[j++] = '\\'
+            tmp[j++] = '"'
+            i++
+            continue
+        }
+
+        if (bd[i] == '\'') {
+            tmp[j++] = '\\'
+            tmp[j++] = '\''
+            i++
+            continue
+        }
+
+        if (bd[i] == '\\') {
+            tmp[j++] = '\\'
+            tmp[j++] = '\\'
+            i++
+            continue
+        }
+
+        tmp[j++] = bd[i]
+        i++
+    }
+
+    tmp[j] = NUL
+    copyAtS(bd, 0, cstringAt(tmp, 0))
 }
 
 // int MyFunc(unsigned char * s, int iiitmp) - owner:
 // compiler-sys1.c::MyFunc, roster 27 batch 1 (the builtin
-// \u0024\u0024 table). TODO-stub (h014); releases at its own
-// render.
+// \u0024\u0024 table).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 6):
+// compiler-sys1.c::MyFunc (89 LOC; the DOC twin MyFunc.kt): the
+// extrinsic-function DO expander: pulls the function name off
+// the front of v1d, checks it against the builtin table (the
+// vendor #include <mumpsc/builtinTable.h> inside the function
+// body renders as the BuiltIn table seat below, kept verbatim),
+// then walks the argument seats emitting the __ArgN strmove
+// calls, and branches local vs ^-external DO emission.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log row 2
+// family hit-reuse (the CompilerState.lines/ExitCode/ArgMax
+// seats of the DOC twin ride the CompilerGlobalsExt g object -
+// lines :118, ExitCode :107, ArgMax :53); rows 81/56 hit-adapt
+// (the unsigned char v1d/name carriers keep the CharArray
+// seats; the strcpyS/cstring/cstringAt/strncmpS family renders
+// as the copyAtS/cstringAt file-local seats); row 37 hit-reuse
+// (Extract1 rides the CompilerParseMisc String seat - the
+// CompilerKillCode call precedent; Extract2 rides the RAISED
+// extract2C stub of BothStubs, the row-18 audit-flag family:
+// the nested-coded-argument arm raises until that seat lands,
+// disclosed); row 54 hit-reuse (the emit folds onto cpOut,
+// the fprintf(Out,...) WriteCode precedent).
+// Vendor quirks kept: (1) the k>29 branch resets k to 9 (an
+// off-pattern value, noted verbatim); (2) the Too many function
+// calls emission is passed k as a printf arg with no matching
+// conversion (ignored in C, ignored here); (3) strcpy(bd,
+// "gtmp") initializes a local bd that is never read again (the
+// dead init is kept with the h013 note); (4) lbl seeds as the
+// two quote chars.
+// Dafny: EXEMPT (C-text emission expander; journal row).
+
+// builtinTable.h BuiltIn[] rides the BuiltinTable.kt seat (the
+// table-included-inside-function vendor quirk: the MyFunc
+// completion binds the landed unit table by name, h014
+// seat-cited; the DOC twin carried a private copy - the BOTH
+// arm's released table seat wins, journaled)
+
 internal fun MyFunc(s: CharArray, iiitmp: Int): Int {
-    TODO("stub: owner compiler-sys1.c::MyFunc (roster 27, batch 1)")
+    val v1d = s
+    val bd = CharArray(1024)
+    val name = CharArray(128)
+    var lbl = "\"\""
+
+    var i = 0
+    while (v1d[i] != NUL && v1d[i] < Char(127) && v1d[i] != ' ') {
+        name[i] = v1d[i]
+        i++
+    }
+
+    if (v1d[i] != NUL) {
+        val rest = cstringAt(v1d, i + 1)
+        copyAtS(v1d, 0, rest)
+    } else {
+        copyAtS(v1d, 0, "")
+    }
+
+    name[i] = NUL
+    val nameS = cstringAt(name, 0)
+
+    // check if fcn is known builtin function against table of names
+    var BFlg = 0
+    var j = 0
+    while (BuiltIn[j].isNotEmpty()) {
+        if (nameS == BuiltIn[j]) {
+            BFlg = 1
+            break
+        }
+        j++
+    }
+
+    j = 1
+    var k = 0
+
+    // find arguments
+    while (cstringAt(v1d, 0).isNotEmpty()) {
+
+        if (k > 29) {
+            System.out.print("*** Too Many Extrinsic Function Arguments")
+            System.out.print(" in or near line " + CompilerGlobalsExt.lines + "\n")
+            CompilerGlobalsExt.ExitCode = 99
+            k = 9 // vendor off-pattern reset, kept verbatim
+        }
+
+        i = 0
+        while (v1d[i] != NUL && v1d[i] < Char(127)) i++
+        val jj = v1d[i]
+        v1d[i] = NUL
+
+        if (BFlg != 0 &&
+                strncmpAtS(v1d, 0, "#S#", 3) != 0) {
+            val arg = Extract1(cstringAt(v1d, 0))
+            cpOut("\t strmove((unsigned char *) __Arg" + k +
+                    ", (unsigned char *) " + arg +
+                    "); // arg setup D1002\n")
+        } else {
+            val arg = extract2C(v1d, 0)
+            cpOut("\t strmove((unsigned char *) __Arg" + k +
+                    ", (unsigned char *) " + arg +
+                    "); // arg setup D1003\n")
+        }
+        val rest = cstringAt(v1d, i + 1)
+        copyAtS(v1d, 0, rest)
+        k++
+    }
+
+    if (k > CompilerGlobalsExt.ArgMax) CompilerGlobalsExt.ArgMax = k.toShort()
+
+    // h013 note: strcpy(bd, "gtmp") writes a local never read again
+    copyAtS(bd, 0, "gtmp")
+    cpOut("\t _ArgCount=" + k + ";\n")
+
+    i = 0
+    while (name[i] != NUL) {
+        if (name[i] == '^') break
+        i++
+    }
+
+    // find start of external name
+
+    if (name[i] != '^') { // a local reference DO
+
+        cpOut("\t _doStx++;\n")
+        // vendor passes k as a printf arg with no conversion; ignored
+        cpOut("\t if (_doStx > 127 ) ErrorMessage(" +
+                "\"Too many function calls\",svPtr->LineNumber);\n")
+
+        cpOut("\t sym_(99, (unsigned char *) \"\", " +
+                "(unsigned char *) \"\", svPtr); \n")
+
+        if (name[0] in '0'..'9') {
+            cpOut("\t if (setjmp(_doStack[_doStx])==0) " +
+                    "goto _" + nameS + ";")
+        } else {
+            cpOut("\t if (setjmp(_doStack[_doStx])==0) " +
+                    "goto " + nameS + ";")
+        }
+        cpOut("  /* Jump to function */\n")
+
+        cpOut("\t _doStx--; \n")
+
+        if (iiitmp >= 0) {
+            cpOut("\t strmove((unsigned char *) tmp" +
+                    iiitmp + ",(unsigned char *) _ReturnVal); " +
+                    "// Copy result\n")
+        }
+        return 0
+    }
+
+    // a non-local reference DO - has one or more ^
+
+    if (i != 0) { // external name contains label
+        name[i] = NUL
+        lbl = "\""
+        lbl = lbl + nameS
+        lbl = lbl + "\""
+        name[i] = '^'
+        val tail = cstringAt(name, i)
+        copyAtS(name, 0, tail)
+    }
+
+    val nameAfter = cstringAt(name, 0)
+
+    if (nameAfter.startsWith("^^")) { // double ^
+        val rest = nameAfter.substring(1)
+        cpOut("\t_jj=Interpret(\"x \\\"do ^" + rest +
+                "\\\"\",svPtr);\n")
+        cpOut("\tsvPtr->ERROR=_jj;\n")
+        cpOut("\tif (!svPtr->NOERR && _jj<0) " +
+                "ErrorMessage(\"Indirection error\",svPtr->LineNumber);")
+        return 0
+    }
+
+    if (nameAfter.startsWith("^")) { // single ^
+        // valid LLL:  LLL^^RRR ?
+        // C isalnum domain (ASCII letters/digits only; the wider
+        // Kotlin digit domain would diverge)
+        var li = 0
+        while (li < lbl.length) {
+            val lc = lbl[li]
+            if ((lc in 'a'..'z') || (lc in 'A'..'Z') ||
+                    (lc in '0'..'9')) {
+                li++
+                continue
+            }
+            if (lc == '%') {
+                li++
+                continue
+            }
+            if (lc == '"') {
+                li++
+                continue
+            }
+            return 9002
+        }
+
+        val rest = nameAfter.substring(1)
+        cpOut("\t_jj=Interpret(\"x \\\"do ^" + rest +
+                "\\\"\",svPtr);\n")
+        cpOut("\tsvPtr->ERROR=_jj;\n")
+        cpOut("\tif (!svPtr->NOERR && _jj<0) " +
+                "ErrorMessage(\"Indirection error\",svPtr->LineNumber);")
+        return 0
+    }
+
+    return 9003
 }
 
 // void ExpandQS(unsigned char * v1d, int i, unsigned char * bp)
 // - owner: compiler-parse.c::ExpandQS, roster 80 batch 3 (the
-// \u0024qsubscript expander). TODO-stub (h014); releases at its
-// own render.
-internal fun ExpandQS(v1d: CharArray, i: Int, bp: CharArray) {
-    TODO("stub: owner compiler-parse.c::ExpandQS (roster 80, batch 3)")
+// \u0024qsubscript expander).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 77):
+// compiler-parse.c::ExpandQS (48 LOC; the DOC twin
+// ExpandQS.kt): the indirection statement expander of the
+// same coded-payload family as ExpandGet (row 16) and
+// ExpandNext (row 22): walks the #G#-/#S#-prefixed coded
+// reference, collects the two #name# #target# fields, resolves
+// the CodedComma (208) tail into the third argument - either a
+// nested coded reference routed through Extract2 (the RAISED
+// extract2C stub of BothStubs, the row-18 audit-flag family:
+// the nested-coded arm raises until that seat lands,
+// disclosed) or the raw sub-128 byte copy, defaulting to the
+// literal NULL - emits the GlobalQS statement into Out
+// byte-verbatim, and leaves the target field in the bp out
+// parameter.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 81/56
+// hit-adapt (the v1d/i offset-in walk mirrors the DOC twin: the
+// vendor int i is a by-value copy, the offset does NOT
+// propagate back; the arg1/arg2/arg3 char[32] carriers ride
+// fresh CharArray scratch per call, h007); row 54 hit-reuse
+// (the emit folds onto cpOut); row 37 hit-reuse (the strncmp
+// seat renders as the file-local strncmpAtS fold; the CodedComma
+// byte rides the ExpandOrder internal const).
+// Vendor quirks kept: the #G# and #S# branches are
+// byte-identical in logic (the same both-arms-same-code family
+// as unit 65 global::Concat; both arms rendered verbatim, not
+// refactored); the tail test in each branch checks #G#-vs-#S#
+// in the SAME order for both branches; the sub-128 test reads
+// the unsigned byte domain (v1d[i]<128, h012).
+// Dafny: EXEMPT (C-text emission expander; journal row).
+internal fun ExpandQS(v1d: CharArray, iIn: Int, bp: CharArray) {
+    val arg1 = CharArray(32)
+    val arg2 = CharArray(32)
+    val arg3 = CharArray(32)
+    var i = iIn
+
+    i++
+    if (strncmpAtS(v1d, i, "#G#", 3) == 0) {
+        i = i + 3
+        var j = 0
+        while (v1d[i] != '#') {
+            arg1[j] = v1d[i]
+            j++
+            i++
+        }
+        i++
+        j = 0
+        while (v1d[i] != '#') {
+            arg2[j] = v1d[i]
+            j++
+            i++
+        }
+        i = i + 1
+        expandQsTailZb(v1d, i, arg3)
+        expandQsEmitZb(arg1, arg2, arg3)
+        copyAtS(bp, 0, cstringAt(arg2, 0))
+        return
+    }
+
+    if (strncmpAtS(v1d, i, "#S#", 3) == 0) {
+        i = i + 3
+        var j = 0
+        while (v1d[i] != '#') {
+            arg1[j] = v1d[i]
+            j++
+            i++
+        }
+        i++
+        j = 0
+        while (v1d[i] != '#') {
+            arg2[j] = v1d[i]
+            j++
+            i++
+        }
+        i = i + 1
+        expandQsTailZb(v1d, i, arg3)
+        expandQsEmitZb(arg1, arg2, arg3)
+        copyAtS(bp, 0, cstringAt(arg2, 0))
+        return
+    }
+}
+
+// The CodedComma tail shared verbatim by both arms (the DOC
+// expandQsTail fold)
+private fun expandQsTailZb(v1d: CharArray, iIn: Int, arg3: CharArray) {
+    var i = iIn
+    if (v1d[i] == CodedComma) {
+        i++
+        if (strncmpAtS(v1d, i, "#G#", 3) == 0 ||
+            strncmpAtS(v1d, i, "#S#", 3) == 0
+        ) {
+            copyAtS(arg3, 0, extract2C(v1d, i))
+        } else {
+            var j = 0
+            while (v1d[i] < Char(128) && v1d[i] != NUL) {
+                arg3[j] = v1d[i]
+                j++
+                i++
+            }
+        }
+    } else {
+        copyAtS(arg3, 0, "NULL")
+    }
+}
+
+// The GlobalQS emission shared verbatim by both arms
+private fun expandQsEmitZb(arg1: CharArray, arg2: CharArray, arg3: CharArray) {
+    cpOut(
+        "\tGlobalQS( (unsigned char *) " + cstringAt(arg1, 0) +
+            ", (unsigned char *) " + cstringAt(arg2, 0) +
+            ", (unsigned char *) " + cstringAt(arg3, 0) + ", svPtr); \n"
+    )
 }
 
 // void ExpandNext(unsigned char * v1d, int i, unsigned char * bp)
 // - owner: compiler-parse.c::ExpandNext, roster 11 batch 1
-// (the \u0024next expander). TODO-stub (h014); releases at its
-// own render.
-internal fun ExpandNext(v1d: CharArray, i: Int, bp: CharArray) {
-    TODO("stub: owner compiler-parse.c::ExpandNext (roster 11, batch 1)")
+// (the \u0024next expander).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 22):
+// compiler-parse.c::ExpandNext (the DOC twin ExpandNext.kt):
+// the $next/$order statement expander: the #G# arm emits the
+// GlobalOrder pair with the strlen==0 strcpy(\"-1\") fallback
+// (the 2306 comment anchor kept byte-verbatim), the #S# arm
+// emits LocalNext, and the target field lands in the bp out
+// parameter.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 81/56
+// hit-adapt (the v1d/i offset-in walk mirrors the DOC twin: the
+// vendor int i is a by-value copy; the arg char[32] carriers
+// ride fresh CharArray scratch, h007); row 54 hit-reuse (the
+// emit folds onto cpOut); row 37 hit-reuse (strncmpAtS;
+// the strcpyC fold renders as copyAtS/cstringAt).
+// Vendor quirks kept: the 2306 comment anchor; the -1 fallback
+// emission pair order.
+// Dafny: EXEMPT (C-text emission expander; journal row).
+internal fun ExpandNext(v1d: CharArray, iIn: Int, bp: CharArray) {
+    val arg1 = CharArray(32)
+    val arg2 = CharArray(32)
+    var i = iIn
+
+    i++
+    if (strncmpAtS(v1d, i, "#G#", 3) == 0) {
+        i = i + 3
+        var j = 0
+        while (v1d[i] != '#') {
+            arg1[j] = v1d[i]
+            j++
+            i++
+        }
+        i++
+        j = 0
+        while (v1d[i] != '#') {
+            arg2[j] = v1d[i]
+            j++
+            i++
+        }
+        val a1 = cstringAt(arg1, 0)
+        val a2 = cstringAt(arg2, 0)
+        cpOut("\tGlobalOrder(" + a1 + ", " + a2 +
+                ", (unsigned char *) \"1\", svPtr); //2306\n")
+        cpOut("\tif (strlen((char *)" + a2 +
+                ")==0) strcpy((char *)" + a2 + ",\"-1\");\n")
+        copyAtS(bp, 0, a2)
+        return
+    }
+
+    if (strncmpAtS(v1d, i, "#S#", 3) == 0) {
+        i = i + 3
+        var j = 0
+        while (v1d[i] != '#') {
+            arg1[j] = v1d[i]
+            j++
+            i++
+        }
+        i++
+        j = 0
+        while (v1d[i] != '#') {
+            arg2[j] = v1d[i]
+            j++
+            i++
+        }
+        val a1 = cstringAt(arg1, 0)
+        val a2 = cstringAt(arg2, 0)
+        cpOut("\tLocalNext((unsigned char *) " + a1 +
+                ",(unsigned char *) " + a2 + ",svPtr);\n")
+        copyAtS(bp, 0, a2)
+        return
+    }
 }
 
 // void ExpandGet(unsigned char * v1d, int i, unsigned char * bp)
 // - owner: compiler-parse.c::ExpandGet, roster 16 batch 1 (the
-// \u0024get expander). TODO-stub (h014); releases at its own
-// render.
-internal fun ExpandGet(v1d: CharArray, i: Int, bp: CharArray) {
-    TODO("stub: owner compiler-parse.c::ExpandGet (roster 16, batch 1)")
+// \u0024get expander).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 2, roster row 16):
+// compiler-parse.c::ExpandGet (47 LOC; the DOC twin
+// ExpandGet.kt): the statement expander for indirect GET
+// targets: same coded #G#/#S# payload walk as ExpandNext
+// (row 22), plus the CodedComma tail that selects the
+// default-slot third argument - either a nested coded
+// reference routed through Extract2 (the RAISED extract2C
+// stub, the row-18 audit-flag family: the nested-coded arm
+// raises until that seat lands, disclosed) or the raw sub-128
+// byte copy, defaulting to "NULL". Emit text into Out
+// byte-verbatim via cpOut.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows 81/56
+// hit-adapt (the v1d/i offset-in walk; the arg char[32]
+// carriers ride fresh CharArray scratch, h007); row 54
+// hit-reuse (cpOut); row 37 hit-reuse (strncmpAtS; copyAtS).
+// Vendor quirks kept: in the #S# branch the tail test compares
+// strncmp(&v1d[i],"#S#",3) against itself twice (the vendor's
+// second operand was surely meant to be "#G#"); both operands
+// are kept verbatim so the study record preserves the vendor's
+// exact condition. The CodedComma byte (208) rides the
+// ExpandOrder internal const.
+// Dafny: EXEMPT (C-text emission expander; journal row).
+internal fun ExpandGet(v1d: CharArray, iIn: Int, bp: CharArray) {
+    val arg1 = CharArray(32)
+    val arg2 = CharArray(32)
+    val arg3 = CharArray(32)
+    var i = iIn
+
+    i++
+    if (strncmpAtS(v1d, i, "#G#", 3) == 0) {
+        i = i + 3
+        var j = 0
+        while (v1d[i] != '#') {
+            arg1[j] = v1d[i]
+            j++
+            i++
+        }
+        i++
+        j = 0
+        while (v1d[i] != '#') {
+            arg2[j] = v1d[i]
+            j++
+            i++
+        }
+        i = i + 1
+        if (v1d[i] == CodedComma) {
+            i++
+            if (strncmpAtS(v1d, i, "#G#", 3) == 0 ||
+                    strncmpAtS(v1d, i, "#S#", 3) == 0) {
+                copyAtS(arg3, 0, extract2C(v1d, i))
+            } else {
+                j = 0
+                while (v1d[i] < Char(128) && v1d[i] != NUL) {
+                    arg3[j] = v1d[i]
+                    j++
+                    i++
+                }
+            }
+        } else {
+            copyAtS(arg3, 0, "NULL")
+        }
+
+        val a1 = cstringAt(arg1, 0)
+        val a2 = cstringAt(arg2, 0)
+        val a3 = cstringAt(arg3, 0)
+        cpOut("\tGlobalGet( (unsigned char *) " + a1 +
+                ", (unsigned char *) " + a2 + ", (unsigned char *) " + a3 +
+                ", svPtr); \n")
+        copyAtS(bp, 0, a2)
+        return
+    }
+
+    if (strncmpAtS(v1d, i, "#S#", 3) == 0) {
+        i = i + 3
+        var j = 0
+        while (v1d[i] != '#') {
+            arg1[j] = v1d[i]
+            j++
+            i++
+        }
+        i++
+        j = 0
+        while (v1d[i] != '#') {
+            arg2[j] = v1d[i]
+            j++
+            i++
+        }
+        i = i + 1
+        if (v1d[i] == CodedComma) {
+            i++
+            // vendor quirk: both strncmp operands are "#S#" here
+            // (likely meant "#G#" / "#S#"); kept verbatim
+            if (strncmpAtS(v1d, i, "#S#", 3) == 0 ||
+                    strncmpAtS(v1d, i, "#S#", 3) == 0) {
+                copyAtS(arg3, 0, extract2C(v1d, i))
+            } else {
+                j = 0
+                while (v1d[i] < Char(128) && v1d[i] != NUL) {
+                    arg3[j] = v1d[i]
+                    j++
+                    i++
+                }
+            }
+        } else {
+            copyAtS(arg3, 0, "NULL")
+        }
+
+        val a1 = cstringAt(arg1, 0)
+        val a2 = cstringAt(arg2, 0)
+        val a3 = cstringAt(arg3, 0)
+        cpOut("\tLocalGet( (unsigned char *) " + a1 +
+                ", (unsigned char *) " + a2 + ", (unsigned char *) " + a3 +
+                ", svPtr); \n")
+        copyAtS(bp, 0, a2)
+        return
+    }
 }

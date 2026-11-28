@@ -12877,3 +12877,21 @@ relay). R4T2 closes the compiler command converter group;
 remaining R4 rows: libmpscpp services (10/50/89/51+120/42/19/
 106/72/34/28/58) and the remainder (27/45/64/74+225/95/104/
 105/109/112/122/67/70) for R4T3+.
+
+R4T2 mirror correction (2026-11-28): the CompilerParseMain.kt
+patch carried to the Mac had a byte-equal but content-different
+copy (md5 c27ec06f vs the server d575a6c0; the placeholder/
+awk re-encoding route is not content-safe even when the byte
+count matches - always md5-verify the PATCH before git apply,
+not just the target files after). git apply rejected it at
+hunk 3 (line 2082) and the R4T2 commit 898bed3 went out with
+CompilerParseMain.kt still at the pristine stub state. The
+three hunks (strncmpAtS helper, parse_ row-248 claim-id edit,
+and the fixstr/MyFunc/ExpandQS/ExpandNext/ExpandGet block) were
+then applied directly by the edit tool onto the pristine file;
+byte counts match the gated server state exactly (2681 lines,
+91579 bytes, 0 tabs, 0 non-ASCII) and the md5 target is
+7b766fdea3deb483800826b5b6f0ccba (the server file that passed
+the whole-arm gate). Follow-up commit completes R4T2. Lesson
+logged: the write_file-to-patch mirror route is retired for
+good; direct edit-tool replay + md5 is the route.
