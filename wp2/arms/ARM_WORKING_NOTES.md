@@ -12646,3 +12646,69 @@ R3 progress: 10 of 13. Remaining: 68 globalClass.h (485 LOC,
 biggest), 81 cppsysfunc.h, 70 errmod_ (folds to the
 emitInterpretDaf error ladder, SetCode.kt).
 
+errors, 257 files); errmod_ smoke-verified; R3 COMPLETE at 13
+of 13 rows:
+
+- row 68 include/mumpsc/globalClass.h::<misc> (485 LOC,
+  crosswalk unit 89, complex B3, daf_seq 304) ->
+  GlobalClassMisc.kt: the class-global declaration header as a
+  comment-only family ledger (the DOC congener
+  doc/GlobalClassMisc.kt; the H-015 aggregate rule; the
+  MstringClassHMisc sibling precedent). Class carrier:
+  MpsGlobalNode (GlobalNodeStub.kt:41). Per-family seats:
+  makeGlobalD row 199, GlobalTranslate, GlobalSoundex, the
+  LibmpscppMisc6/7 Concat/Ascii/zBlanks/ReadLine/Length
+  relays, GlobalExtract, GlobalFind/B7, GlobalQuery + GlobalQS,
+  Qlength unit 145, qsubDaf b7, LibmpscppGlobalPattern/Justify,
+  GlobalPiece, GlobalFnumber, LibmpscppMisc9 Flush,
+  Transpose/TransposeAb, GlobalMultiply, Centroid (the
+  TermCorrelate BASE model), LibmpscppDocCorrelate,
+  LibmpscppGlobalAvg, Idf, Count, GlobalMax, Min,
+  GlobalTreePrint, the LibmpscppMisc5 ==/!=/<= overload sets
+  and global::Int/Double/Mstring/Char read members and
+  GlobalSet/GlobalGet families, the GlobalNodeStub invoke
+  bodies (operator() x54), mergeDaf unit 237,
+  makeLockDaf/cleanLocksDaf R2T4, KillCode. Declaration-only
+  residue: Reverse (the MstringClassHMisc ledger), __Name,
+  Name(), TablePrint (the rdbms.h owner is DISTINCT),
+  friend ostream<<. Private members fold onto ref/myname.
+
+- row 81 include/mumpsc/cppsysfunc.h::<misc> (23 LOC, crosswalk
+  unit 76, core B3, daf_seq 291) -> CppsysfuncMisc.kt: the
+  C-ABI sysfunc prototype header as a comment-only seat ledger
+  (the InterpParseMisc row-76 congener). Every extern mapped:
+  timeOutGetstr1D unit 170, directReadDaf unit 139,
+  variableNotFoundDaf/errorMessageDaf R2T4, sigintDaf, mergeDaf
+  unit 237, sysfuncGlobalDataD, localDataDaf, globalOrderDaf
+  (raised), localOrderDaf R2T4, localNextDaf, globalNextDaf,
+  LocalName.kt unit 105 (the vendor's TWICE-DECLARED prototype
+  pair = header quirk), globalNameDaf (raised), localGetDaf,
+  globalGetDaf, globalQueryDaf, fullUnpadDaf unit 181.
+  LocalQuery: declaration-only residue (no DAF seat,
+  grep-verified).
+
+- row 70 compiler-sys1.c::errmod_ (109 LOC, crosswalk unit 87,
+  complex B3, daf_seq 302; vendor :67) -> Errmod.kt: REAL
+  render, not the plan's fold: the plan's assumption "errmod_
+  names E1-E37 already render in Prnterr.kt (row 37)" was
+  VERIFIED FALSE - prnterrDaf carries the INTERPRETER table
+  ("Multiple adjacent operators"); errmod_'s COMPILER table is
+  a distinct string set ("multiple operators", "expecting
+  comma", "post-conditional error", numeric fillers "21"/"22"/
+  "28", "$text() not permitted in the compiler") rendered
+  nowhere else. errmodDaf renders the vendor switch verbatim;
+  the existing call-site fold ledger stands (the
+  CompilerMumpsMain PARSE_ERR cell); this seat is the row-70
+  claim for C-021. Quirks kept: the numeric filler texts; the
+  default arm's extra printf argument (varargs quirk); the
+  (msgnbr-1) display off-by-one; SMOKE: "*** 0 multiple
+  operators", "*** 14 divide by zero", "*** 32 $text() not
+  permitted in the compiler", default "*** 99 " no message.
+
+R3 CLOSED: 13 of 13 (59/60/67/68/70/71/75/76/81/83/93/94/252).
+NEXT per plan: R4 (BOTH stub-completions, 25+26 rows), R5-R7,
+then C-021 claim-based re-audit expecting 308/308 per arm.
+AUDIT FLAG unchanged: row 18 Extract2 (compiler-parse.c::
+Extract2 :2082) probable name-adjacent false-clear vs Extract2a
+:2115; extract2Daf stays a RAISED roster-b1 relay.
+
