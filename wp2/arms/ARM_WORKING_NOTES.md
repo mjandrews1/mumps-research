@@ -12593,3 +12593,56 @@ promotion candidate in SmithWaterman.kt), 68 globalClass.h
 (485 LOC, biggest), 81 cppsysfunc.h, 70 errmod_ (folds to the
 emitInterpretDaf error ladder).
 
+whole-arm gate clean (0 errors, 253 files):
+
+- row 71 interp-bmgsubs.c::bmg_fsearch (68 LOC, crosswalk unit
+  86, complex B3, daf_seq 301; vendor :218) -> BmgFsearch.kt:
+  the Boyer/Moore/Gosper FILE search, the bmgSearchD unit-148
+  congener in the fd domain: chunk loop over linetemp
+  partial-line saves, delta0 fast-forward with LARGE rewind,
+  tail-anchored confirm, gotamatchD relay (Int? null = the NULL
+  sentinel, -1 early exit). fd==0 rides the stdin Reader
+  carrier (H-012 char-count stand-in); fd!=0 rides the RAISED
+  posixReadD named stub (H-014, the readPipeD precedent).
+  Quirks kept: the fd!=0-only "insurance" NL write; the
+  str[j]-before-j>=0 backscan UB guarded (H-007); the
+  pattern[-1] confirm UB guarded (H-007); nleftover
+  0-initialized. SMOKE: primed tables, "hi" pattern over
+  stdin "hi\nworld\nhi again\n" -> 2 hits, NL in payloads,
+  nsuccess=2.
+
+- row 75 libmpscpp.cpp::RunMumps (33 LOC, crosswalk unit 82,
+  core B3, daf_seq 297; vendor :7008) -> RunMumps.kt:
+  RunMumpsD over the symRetDaf dispatcher (SYMSTORE_D bind
+  pass, SYMRETRIEVE_D retrieve pass) and InterpretDaf with
+  NOERR armed, ERROR set. Quirks kept: j = 1 + comma count can
+  exceed the varargs (NULL-sentinel break, ledgered); the
+  second strtok pass walks the SPACE delimiter (same token
+  sequence, ledgered); the retrieve write-back folds onto a
+  tmp CharArray (String immutability, disclosed divergence);
+  the DOC congener doc/RunMumps.kt is the same shape.
+  SMOKE: bind A=41 verified pre-Interpret, NOERR=1 armed,
+  ERROR unset at the seat boundary; Interpret reaches the
+  RAISED parse_ stub (roster b3, R4 stub-completion row) - the
+  disclosed boundary.
+
+- row 83 libmpscpp.cpp::Cost (15 LOC, crosswalk unit 74, core
+  B3, daf_seq 289; vendor :8122) -> PROMOTION at
+  SmithWaterman.kt: the R1 private costSwD fold promoted
+  public (same name/signature the swD call site binds, the
+  stub-release discipline; body unchanged) with the row-83
+  claim id contiguous in the KDoc. SMOKE: match arm 2,
+  mismatch zero-clamp 0, memoization read-back, seed cells.
+
+- CARRIER BLAME FIX (DafCRuntime.kt, found by the row-75
+  smoke): DafMsv.pd1 was CharArray(STR_MAX_DAF*2)=1000 but the
+  released InterpretDaf fills svPtr.pd1 to PS=32000 on entry -
+  a guaranteed AIOOBE on every interpreter call. Vendor truth:
+  pd1[PS1]=pd1[32001] (sysparms.h:74-75; memsize.h 4096 is
+  the other build). Resized to 32001; no seat reads
+  pd1.size as a bound (grep-verified).
+
+R3 progress: 10 of 13. Remaining: 68 globalClass.h (485 LOC,
+biggest), 81 cppsysfunc.h, 70 errmod_ (folds to the
+emitInterpretDaf error ladder, SetCode.kt).
+

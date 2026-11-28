@@ -95,7 +95,17 @@ class DafMsv {
     // T3 seat extension (units 114-123; fields pinned from struct MSV of
     // mumpsc/stateVector.h; carrier fold per BASE-log rows 18/22):
     val xd = CharArray(STR_MAX_DAF)      // unsigned char *xd
-    val pd1 = CharArray(STR_MAX_DAF * 2) // interpreter program buffer
+    // BLAME FIX (2026-11-28, R3 tranche 3, row-75 RunMumps smoke):
+    // the carrier was CharArray(STR_MAX_DAF * 2) = 1000, but the
+    // released InterpretDaf seat fills svPtr.pd1 to PS = 32000 on
+    // entry (Interpret.kt:268-270) - a guaranteed AIOOBE on every
+    // interpreter call (latent throw, exposed by the RunMumps
+    // smoke). The vendor truth is pd1[PS1] = pd1[32001] with
+    // PS = 32000 (sysparms.h:74-75, the interpreter build; the
+    // memsize.h 4096 variant is the other build). Resized to the
+    // faithful 32001; no seat reads pd1.size as a bound
+    // (grep-verified).
+    val pd1 = CharArray(32001) // interpreter program buffer (PS1)
     val args = CharArray(STR_MAX_DAF)    // runtime arg register
     val CurrentFile = CharArray(STR_MAX_DAF) // FILE *name carrier
     val setname = CharArray(STR_MAX_DAF)// \$set LHS name

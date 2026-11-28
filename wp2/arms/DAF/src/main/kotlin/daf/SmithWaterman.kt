@@ -47,8 +47,8 @@ package daf
 // back through cstring; the malloc-NULL raise(SIGSEGV) arms render
 // comment-only per the row 46 documented-divergence discipline -
 // the JVM allocation fails through OOME natively), row 30
-// hit-adapt (Cost, roster row 83 scheduled R3, renders here as the
-// private same-file costSwD fold - the R3 seat may promote it; the
+// hit-adapt (Cost, roster row 83, PROMOTED public by the R3
+// render-close 2026-11-28 as the same-file costSwD seat - the
 // recursive body reads the matrix through the singleton).
 // Vendor quirks kept verbatim: (1) Size (the max-of-two +2) and sx
 // are assigned and NEVER read by the body - comment-only folds
@@ -298,17 +298,22 @@ fun swD(s1: String, s2: String, sax: Int, smx: Int, gapx: Int,
 }
 
 // int Cost(char *s, char *t, int i, int j) - the vendor
-// libmpscpp.cpp:8122 recursive cell scorer (roster row 83, R3
-// scheduled): the memoized diagonal/gap walk over the __a matrix,
-// max-of-three with the zero clamp. Renders here as the private
-// same-file fold so the released swD body can call it verbatim;
-// the R3 no-render session owns the public seat and may promote
-// this body (the carrier-twin precedent of the ledger).
+// libmpscpp.cpp::Cost (roster row 83, R3 tranche 3): the
+// vendor libmpscpp.cpp:8122 recursive cell scorer: the
+// memoized diagonal/gap walk over the __a matrix, max-of-three
+// with the zero clamp. Rendered in the R1 session as the
+// private same-file fold so the released swD body could call
+// it verbatim; PROMOTED public by the R3 render-close
+// (2026-11-28): this seat is the row-83 claim (crosswalk unit
+// 74, core stratum B3, daf_seq 289, 15 LOC; vendor
+// libmpscpp.cpp:8122, physically verified - the promotion keeps
+// the SAME name/signature the swD call site binds, the
+// stub-release discipline; the body below is UNCHANGED).
 // Vendor quirks kept: the s[i]==t[j] ternary answers MATCH or
 // MISMATCH only (NOT Score - a '-' pair never reaches the GAP
 // value here); the i<=0 || j<=0 boundary writes 0 into the cell
 // and returns 0 (the 0 row/col are seeds, not EMPTY_CELL).
-private fun costSwD(s: String, t: String, i: Int, j: Int): Int {
+fun costSwD(s: String, t: String, i: Int, j: Int): Int {
 
     if (SmithWatermanD.a[i][j] != EMPTY_CELL_D)
         return SmithWatermanD.a[i][j].toInt()
