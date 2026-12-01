@@ -232,19 +232,70 @@ private fun pd1strOf(tmp: CharArray): String {
 }
 
 // int atTest(unsigned char xd[], unsigned char pd1[],
-// short *pd1Last, short lines, int xpx) - compiler-at-test.c:33.
-// Owner: compiler-at-test.c::atTest, roster unit 109 (batch 4,
-// pending). The &pd1Last out-param folds to the
-// CompilerGlobalsExt.pd1Last singleton seat (the only call site
-// passes &pd1Last; the stub family mutates the global; h020
-// journal). TODO-stub (h014).
+// short *pd1Last, short lines, int xpx) - compiler-at-test.c:33
+// (24 LOC; the DOC twin AtTest.kt).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 4, roster row
+// 109): compiler-at-test.c::atTest (24 LOC; the DOC twin
+// AtTest.kt): the embedded @-operator liveliness probe of
+// the SET line compiler - scans xd from xpx for an at-sign
+// outside quoted strings. The &pd1Last out-param folds to
+// the CompilerGlobalsExt.pd1Last singleton seat (the only
+// call site passes &pd1Last; the render READS the holder for
+// the imbalanced-quote diagnostic and does not write it;
+// h020 journal). printf maps to System.out per h001. The
+// doubled-quote escape walk is byte-faithful: while (k++)
+// renders as the loop-top increment, so the doubled-quote
+// continue path advances twice (the body k++ plus the
+// loop-top k++). The one-past-NUL read of xd[k + 1] when a
+// quote is the buffer's final non-NUL byte is C-obscured UB;
+// the Char carrier bounds it with an explicit size guard
+// (divergence noted, h007/h012 shape; the C-string scan
+// loops also bound at the buffer end). Vendor quirks kept:
+// at_flg is zero-initialized per the vendor initializer; the
+// return is k on at_flg==1 else 0; the -1 diagnostic return
+// keeps the three-banner sequence.
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows
+// hit-reuse: h001 (console banners), h006 (the pd1Last
+// holder fold), h007 (buffer bounds); hit-adapt: h012
+// (unsigned char domain on the Char carrier), h017 (atTest,
+// at_flg kept verbatim).
+// Dafny: EXEMPT (quoted-string walk with print banners;
+// journal row).
 internal fun atTest(
     xd: CharArray,
     pd1: CharArray,
     lines: Int,
     xpx: Int,
 ): Int {
-    TODO("stub: owner compiler-at-test.c::atTest (roster 109, batch 4)")
+    var at_flg = 0
+    var k = xpx
+
+    while (k < xd.size && xd[k] != '\u0000' && xd[k] != ' ') {
+        if (xd[k] == '@') at_flg = 1
+
+        if (xd[k] == '"') {
+            while (true) {
+                k++ // the vendor while (k++) loop-top increment
+                if (k >= xd.size || xd[k] == '\u0000') {
+                    System.out.print("*** Imbalanced quotes\n")
+                    System.out.print("*** In or near line " + lines + "\n")
+                    System.out.print(
+                        "*** " + pd1strAt(pd1, CompilerGlobalsExt.pd1Last.toInt()) + "\n"
+                    )
+                    return -1
+                }
+                if (xd[k] == '"' && k + 1 < xd.size && xd[k + 1] == '"') {
+                    k++ // skip the doubled quote
+                    continue
+                }
+                if (xd[k] == '"') break
+            }
+        }
+        k++
+    }
+
+    return if (at_flg == 1) k else 0
 }
 
 // void atCopy - released: the batch-8 owner render now lives in

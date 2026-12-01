@@ -353,13 +353,20 @@ internal fun variableNotFound1(lineNumber: Long, name: String): CharArray? {
 // void add(const char *, const char *, char *) / void sub(...) -
 // interp-arith.cpp:624/658 (the numSetup.h macro bodies of the
 // operator family). Owner: the interp-arith.cpp residue, roster
-// unit 67 (batch 3, pending). TODO-stubs (h014).
+// unit 67 (batch 3).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 4, roster row 67):
+// interp-arith.cpp::<misc> (the residue family): the add/sub
+// seats flip onto the shared NumSetupArith.kt numSetupArith
+// kernel (the opcode-parameterized include collapse; the DOC
+// twin NumSetupMisc.kt; the h014 stub-release flip).
+// Dafny: EXEMPT (...; journal row).
 internal fun add(a: CharArray, b: CharArray, c: CharArray) {
-    TODO("stub: owner interp-arith.cpp::add (residue, non-roster - the old pin said roster-67, C-015)")
+    numSetupArith(NS_ADD, a, b, c)
 }
 
 internal fun sub(a: CharArray, b: CharArray, c: CharArray) {
-    TODO("stub: owner interp-arith.cpp::sub (residue, non-roster - the old pin said roster-67, C-015)")
+    numSetupArith(NS_SUB, a, b, c)
 }
 
 // strcpy at offset: the &gtmp[1] write shape (h020; the stale

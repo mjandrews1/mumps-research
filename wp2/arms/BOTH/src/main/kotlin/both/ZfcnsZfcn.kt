@@ -734,7 +734,10 @@ private fun mpsExpZb(bd: CharArray, s: CharArray, soff: Int, kin: Int) {
     TODO("stub: owner interp-arith.cpp::mps_exp/exp2/exp10 family (b9/b10)")
 }
 private fun mpsSqrtZb(bd: CharArray, s: CharArray, soff: Int) {
-    TODO("stub: owner interp-arith.cpp::mps_sqrt (b9/b10 cell)")
+    // R4 stub-completion (roster row 90): the real body lands at
+    // the shared MpsSqrt.kt seat (the one-render rule; this TU
+    // cell flips to the delegate per the h014 stub-release flip).
+    mpsSqrtZbShared(bd, s, soff)
 }
 
 // Replace: the unit-183-only arm (absent in this TU);

@@ -1464,11 +1464,79 @@ internal fun abrtx(): Int {
     return g.ExitCode.toInt()
 }
 
-// void errmod_(int err) - compiler-sys1.c. Owner:
-// compiler-sys1.c::errmod_ (roster 87, batch 3, pending).
-// TODO stub (h014).
-internal fun errmod_(err: Int) {
-    TODO("stub: owner compiler-sys1.c::errmod_ (roster 87, batch 3)")
+// void errmod_(int msgnbr) - compiler-sys1.c:67 (109 LOC; the
+// DOC twin Errmod.kt).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 4, roster row 70):
+// compiler-sys1.c::errmod_ (109 LOC; the DOC twin Errmod.kt):
+// the compiler error-message catalog. The switch arms are
+// the vendor strings verbatim INCLUDING the quirks: cases 20
+// and 21 print the literal strings "21" and "22" (the
+// off-by-one legacy, kept); case 26 carries the
+// \u0024Order name and case 32 the \u0024text name (raw
+// dollar bytes render via the unicode escape, same runtime
+// bytes); the main banner prints msgnbr - 1 (kept
+// verbatim); the vendor default prints ONLY the number
+// with the empty message and the UNEVALUATED extra printf
+// argument (printf ignores extra args; kept in the same
+// shape). The msg[80] buffer folds into the when result
+// String (h007 scan-only buffer). printf maps to
+// System.out per h001 (the compiler-side prints do not
+// ride the out_file Writers; the Prnterr precedent).
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows
+// hit-reuse: h001 (console print), h007 (scan-only buffer
+// fold), h009 (the %d/%s banners, Locale.US digit shape);
+// hit-adapt: h015 (the trailing underscore of errmod_ is
+// the vendor FORTRAN-style name, kept verbatim), h017
+// (errmod_ keeps the vendor name; msgnbr kept).
+// Dafny: EXEMPT (pure print catalog; journal row).
+internal fun errmod_(msgnbr: Int) {
+    val msg: String = when (msgnbr - 1) {
+        0 -> "multiple operators"
+        1 -> "unmatched quotes"
+        2 -> "global not found"
+        3 -> "expecting comma"
+        4 -> "argument not permitted"
+        5 -> "post-conditional error"
+        6 -> "invalid quote"
+        7 -> "label or file not found"
+        8 -> "too many/few fcn args"
+        9 -> "invalid nbr"
+        10 -> "missing operator"
+        11 -> "unrecognized operator"
+        12 -> "keyword"
+        13 -> "argument list"
+        14 -> "divide by zero"
+        15 -> "invalid expression"
+        16 -> "variable not found"
+        17 -> "invalid reference"
+        18 -> "logical space exceeded"
+        19 -> "I/O Error"
+        20 -> "21"
+        21 -> "22"
+        22 -> "symbol table full"
+        23 -> "function argument error"
+        24 -> "global not permitted"
+        25 -> "file error"
+        26 -> "Next/\u0024Order error"
+        27 -> "28"
+        28 -> "break> at line:"
+        29 -> "function not found"
+        30 -> "program space exceeded"
+        31 -> "stack overflow"
+        32 -> "\u0024text() not permitted in the compiler"
+        else -> {
+            // vendor default: printf("\n*** %d ", msgnbr, msg) -
+            // the empty message and the IGNORED extra argument
+            System.out.print(
+                String.format(java.util.Locale.US, "\n*** %d ", msgnbr)
+            )
+            return
+        }
+    }
+    System.out.print(
+        String.format(java.util.Locale.US, "\n*** %d %s", msgnbr - 1, msg)
+    )
 }
 
 // int main(int argc, char *argv[]) - compiler-mumps.c:2

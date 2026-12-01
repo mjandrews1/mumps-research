@@ -2093,13 +2093,103 @@ private class ParseCPCtx {
 // journal row).
 internal fun parse_(): Int = ParseCPCtx().run()
 
-// int patrn1(short * jpx, short * ernbr) - owner:
-// compiler-sys1.c::patrn1, roster 26 batch 1 (the compiler
-// twin by arity; interp-parse.cpp::patrn1 roster 30 is the
-// interp overload; it syncs xpx = jpx-1 on exit inside).
-// TODO-stub (h014); releases at its own render.
+// compiler-sys1.c patrn1 separator set (" ,&:!''><=[)+-*/#_",
+// vendor line 781; byte-verbatim, the two embedded single
+// quotes kept; the trailing NUL carries the C-string domain
+// the xindex seat walks) and the paired-quote coded byte
+// ({210, 0}, vendor line 747; the strcat sees the single 210
+// byte).
+private val PATRN1_SYS1_SEP = (" ,&:!''><=[)+-*/#_" + "\u0000").toCharArray()
+private val PATRN1_SYS1_COD210 = Char(210).toString()
+
+// void patrn1(short * jpx, short * ernbr) - owner:
+// compiler-sys1.c::patrn1 (37 LOC; the DOC twin Patrn1Sys1.kt).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 4, roster row 7):
+// compiler-sys1.c::patrn1 (37 LOC; the DOC twin Patrn1Sys1.kt):
+// the pattern-argument (right side) set up. The a1285/a1283/
+// a1281 goto web linearizes per h011 as the outer loop, the
+// string-literal walk (break on the closing quote), and the
+// separator-walk tail with the continue back to the outer
+// loop. Carriers: CompilerGlobalsExt.xdG (the classifier
+// buffer), bdG (the strcat target at offset 1, the &bd[1]
+// idiom via catAtS), xpxG (the exit sync *jpx-1 store, the
+// Long seat per h010); jpx/ernbr are the short* out-params
+// (ShortArray(1) holders, h006); the vendor static tmp1[2]
+// is zeroed at entry, so a fresh local is observably
+// identical (h008 fresh scratch). xindex rides the Xindex.kt
+// real seat (source=set, ptrn=tmp1, strt=1).
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows
+// hit-reuse: h006 (short* out-param holders), h008 (fresh
+// scratch over the vendor static), h011 (goto linearization);
+// hit-adapt: h015 (the interp-parse.cpp::patrn1 overload
+// resolves by arity, roster row 3 renders the three-arg
+// twin; same-name distinct bodies, the strcatx one-render
+// rule does not apply), h017 (patrn1 keeps the vendor name;
+// jpx/ernbr kept).
+// Vendor quirks kept (verbatim): the m paren-nesting guard
+// (m!=0 lets a separator byte through while parens remain
+// open); the ernbr=2 early return at the NUL inside the
+// string walk; cod210 appends the single coded 210 byte for
+// the paired quote.
+// Dafny: EXEMPT (the goto web and the C-string scratch
+// surgery are outside the decidable surface; journal row).
 internal fun patrn1(jpx: ShortArray, ernbr: ShortArray) {
-    TODO("stub: owner compiler-sys1.c::patrn1 (roster 26, batch 1)")
+    val g = CompilerGlobalsExt
+    val xd = g.xdG
+    val bd = g.bdG
+    var m = 0
+    var jp = jpx[0].toInt()
+    val tmp1 = CharArray(2)
+    tmp1[0] = NUL
+    tmp1[1] = NUL
+
+    // a1285 (outer loop)
+    outer@ while (true) {
+        if (xd[jp] == '"') {
+            catAtS(bd, 1, "\"")
+
+            // a1283 (string literal walk)
+            while (true) {
+                jp++
+                jpx[0] = jp.toShort()
+                if (xd[jp] == NUL) {
+                    ernbr[0] = 2
+                    return
+                }
+                if (xd[jp] == '"') {
+                    if (xd[jp + 1] != '"') {
+                        break // closing quote: fall to a1281
+                    }
+                    // paired quote: the coded 210 byte
+                    catAtS(bd, 1, PATRN1_SYS1_COD210)
+                    jp++
+                    jpx[0] = jp.toShort()
+                } else {
+                    tmp1[0] = xd[jp]
+                    catAtS(bd, 1, tmp1[0].toString())
+                }
+            }
+            // string walk over: fall into the a1281 block
+        }
+
+        // a1281
+        if (xd[jp] != NUL) {
+            tmp1[0] = xd[jp]
+            if (m != 0 || xindex(PATRN1_SYS1_SEP, tmp1, 1) == 0) {
+                if (xd[jp] == '(') m++
+                if (xd[jp] == ')') m--
+                catAtS(bd, 1, tmp1[0].toString())
+                jp++
+                jpx[0] = jp.toShort()
+                continue@outer // goto a1285
+            }
+        }
+
+        g.xpxG = (jp - 1).toLong()
+        ernbr[0] = 0
+        return
+    }
 }
 
 // void fixstr(unsigned char * bd) - owner:

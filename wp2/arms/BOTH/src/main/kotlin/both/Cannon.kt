@@ -38,11 +38,17 @@ package both
 //     ".1",a) i times (kept; the literals seat as locals).
 
 // void mult(char *a, char *b, char *c) - owner: the
-// interp-arith.cpp residue family (the add/sub stub twins,
-// MpstimeMain pins; roster-67, batch 3 pending).
-// TODO-stub (h014).
+// interp-arith.cpp residue family (the add/sub seats at
+// MpstimeMain; roster-67, batch 3).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 4, roster row
+// 67): interp-arith.cpp::<misc> (the residue family): the
+// mult seat flips onto the shared NumSetupArith.kt
+// numSetupArith kernel (the opcode-parameterized include
+// collapse; the DOC twin NumSetupMisc.kt; the h014
+// stub-release flip). Dafny: EXEMPT (...; journal row).
 internal fun mult(a: CharArray, b: CharArray, c: CharArray) {
-    TODO("stub: owner interp-arith.cpp::mult (residue, non-roster - the old pin said roster-67, C-015)")
+    numSetupArith(NS_MULT, a, b, c)
 }
 
 // strcpy at offset: copy the srcOff..NUL run to dstOff.

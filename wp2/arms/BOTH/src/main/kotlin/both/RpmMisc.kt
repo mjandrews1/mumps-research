@@ -235,11 +235,82 @@ internal fun perl_pm(string: String, pattern: String, flg: Int, sv: Msv): Int {
     return if (i == 1) 0 else 1
 }
 
+// interp-rpm.cpp:109-110 pattern_codes/char_classes tables
+// (byte-verbatim; the A/C/E/L/N/P/U code order drives the
+// strchr index into the class strings).
+private val RPM_PATTERN_CODES = "ACELNPU"
+private val RPM_CHAR_CLASSES = arrayOf(
+    "[:alpha:]", "[:cntrl:]", "[:print:][:cntrl:]",
+    "[:lower:]", "[:digit:]", "[:punct:]", "[:upper:]"
+)
+
 // struct bstring parse_pattern_element(struct parser *) - owner:
-// interp-rpm.cpp::parse_pattern_element, roster 196 (batch 4,
-// pending). TODO-stub (h014).
+// interp-rpm.cpp::parse_pattern_element (vendor lines
+// 406-433, 28 LOC; the DOC twin InterpRpmMisc.kt).
+//
+// R4 stub-completion (2026-11-28, R4 tranche 4, roster row
+// 105): interp-rpm.cpp::parse_pattern_element (28 LOC; the
+// DOC twin InterpRpmMisc.kt): the PATTERN_CODE do-while
+// builds the "[...]" class run (the toupper fold of the
+// token text; the strchr index into char_classes); the
+// STRING arm wraps leaning_toothpickize (the unit-157 real
+// seat above) in the grouping parens; the LPAREN arm rides
+// parsePatternAtomList + accept(RPAREN); the default arm is
+// the syntaxError("") empty-element face (never returns in
+// the vendor - sigint(100) inside the seat). The
+// strchr-returns-NULL pointer difference on a non-code byte
+// is C-obscured UB that the scan classifier makes
+// unreachable (PATTERN_CODE tokens are always one of
+// A/C/E/L/N/P/U; the bounds-guarded index keeps the shape).
+// Consults (2026-11-28T00:00:00Z, nominal): BASE-log rows
+// hit-reuse: h014 (the stub-release flip; parsePatternAtom
+// binds unchanged at its call site), h017 (the vendor name
+// kept, snake multiword); hit-adapt: h012 (the toupper byte
+// domain), h015 (the bstrcat/bcatchr carrier idioms of this
+// TU).
+// Dafny: EXEMPT (parser recursion with print+abort seats;
+// journal row).
 internal fun parse_pattern_element(p: Parser): Bstring {
-    TODO("stub: owner interp-rpm.cpp::parse_pattern_element (roster 113, batch 4 - the old pin said roster 196, C-015)")
+    var result: Bstring
+    when (p.currentToken.kind) {
+        TokenType.PATTERN_CODE -> {
+            result = newBstring("[")
+            do {
+                // int i = strchr(pattern_codes, toupper(text[0]))
+                //          - pattern_codes;
+                val up = p.currentToken.text.string[0].uppercaseChar()
+                val i = RPM_PATTERN_CODES.indexOf(up)
+                result = bstrcat(
+                    result, newBstring(RPM_CHAR_CLASSES[i])
+                )
+                acceptIt(p)
+            } while (p.currentToken.kind == TokenType.PATTERN_CODE)
+            result = bcatchr(result, ']')
+        }
+        TokenType.STRING -> {
+            // Grouping needed due to precedence issues (vendor)
+            result = bstrcat(
+                newBstring("("),
+                leaning_toothpickize(p.currentToken.text)
+            )
+            result = bcatchr(result, ')')
+            acceptIt(p)
+        }
+        TokenType.LPAREN -> {
+            acceptIt(p)
+            result = bstrcat(newBstring("("), parsePatternAtomList(p))
+            accept(p, TokenType.RPAREN)
+            result = bcatchr(result, ')')
+        }
+        else -> {
+            result = newBstring("")
+            syntaxError(
+                "Syntax error in pattern",
+                p.s!!.input, p.s!!.pos
+            )
+        }
+    }
+    return result
 }
 
 // struct bstring leaning_toothpickize(const struct bstring) -

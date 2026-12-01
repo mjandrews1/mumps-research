@@ -12985,3 +12985,118 @@ them, compile-green by design, runtime TODO until that seat
 lands. Row 18 Extract2 RAISED flag unchanged. Next: R4T4
 (27/45/64/74+225/95/104/105/109/112/122/67/70).
 
+
+R4T4-A CLOSE (2026-12-01 session; tranche of 7 rows of the
+16-row R4T4): whole-arm gate EXIT=0 (0 errors, 178 kt: 3 new
+kt Patrn1Interp/MpsSqrt/NumSetupArith + 9 edited), runtime
+smoke FAILS=0 (18 checks across mps_sqrt, numSetupArith,
+add1/add3/divx, errmod_ banners, atTest, both patrn1 twins).
+R4 progress 42 of 51 (16 remain -> 9 remain).
+
+ROWS LANDED (roster row -> seat):
+- 7 compiler-sys1.c::patrn1: real body at the
+  CompilerParseMain.kt patrn1 seat (the two-arg overload).
+  The a1285/a1283/a1281 goto web per h011; carriers
+  CompilerGlobalsExt xdG/bdG/xpxG; catAtS appends at
+  &bd[1]; xindex rides the Xindex.kt real seat; the m
+  paren-nesting guard kept. SEAT FIX caught by the smoke:
+  the separator-set CharArray carrier needs the trailing
+  NUL of the C-string domain the xindex walk expects
+  (first draft overran the 18-char set - the smoke
+  ArrayIndexOutOfBounds caught it; fixed with the
+  explicit NUL byte, journaled h012).
+- 3 interp-parse.cpp::patrn1: NEW FILE Patrn1Interp.kt
+  (the three-arg overload over the Msv carriers; bd
+  appends at &bd[0]; NO m guard; the a1281 tmp1[0]
+  unconditional store kept). Resolves against the
+  compiler twin by overload arity (h015). The
+  interp-parse.cpp:545 call site rides the interp
+  parse_ stub (BothStubs, roster 93 pending) - the
+  delegate-when-owner-lands pin.
+- 67 interp-arith.cpp::<misc>: NEW FILE NumSetupArith.kt
+  (the opcode-parameterized numSetup.h include collapse,
+  the DOC twin NumSetupMisc.kt; NS_ADD/NS_SUB/NS_MULT/
+  NS_DIV/NS_INTDIV consts). The SIX residue stubs flip
+  onto the numSetupArith kernel: add/sub (MpstimeMain),
+  mult (Cannon), add1/add3/divx (LibmpscppMisc4; add1/
+  add3 rebuild the sprintf("%ld"/"%lf") operand then
+  ride add). NS_DIV always floats (the vendor #if gate
+  quirk kept); floatstring gate via the Modulo
+  floatstringC seat; gcvt writes NUL-terminated
+  cFormatG(x,8); the atoll-into-int narrowing is the
+  vendor's own.
+- 70 compiler-sys1.c::errmod_: real body at the
+  CompilerMain.kt errmod_ seat (the 33-arm message
+  catalog; System.out banners; the msgnbr-1 off-by-one,
+  the "21"/"22" literal cases, the \u0024Order and
+  \u0024text escapes, and the default arm's empty-message
+  print all kept verbatim; the msg[80] buffer folds to
+  the when result String per h007).
+- 90 interp-arith.cpp::mps_sqrt: NEW FILE MpsSqrt.kt
+  (shared seat mpsSqrtZbShared over the v1d-plus-offset
+  idiom of the two zfcn call sites; live arm
+  gcvt(sqrt(strtod),8) per h018; NO negative-input guard
+  in the live arm - the guard exists only in the
+  excluded MP arm; NUL-terminated write). The TWO
+  private TU cells (BifsZfcn.kt mpsSqrtZb, ZfcnsZfcn.kt
+  mpsSqrtZb) flip to one-line delegates (the one-render
+  rule).
+- 105 interp-rpm.cpp::parse_pattern_element: real body
+  at the RpmMisc.kt seat (the PATTERN_CODE class run
+  over the new RPM_PATTERN_CODES/RPM_CHAR_CLASSES
+  file-private tables; STRING arm rides the unit-157
+  leaning_toothpickize; LPAREN arm rides
+  parsePatternAtomList + accept(RPAREN); default arm is
+  the syntaxError never-return face). COMPILE-VERIFIED
+  ONLY: the runtime rpm path is BLOCKED by the
+  newBstring/bcatchr TODO seats (ParseCount.kt:71/:82,
+  owner interp-bstring.cpp::<misc>, roster row 11) -
+  see the RAISED FLAG below.
+- 109 compiler-at-test.c::atTest: real body at the
+  WriteCode.kt atTest seat (the &pd1Last fold READS the
+  CompilerGlobalsExt.pd1Last singleton for the
+  imbalanced-quote diagnostic; the while (k++)
+  loop-top increment shape kept; the one-past-NUL
+  xd[k+1] read bounds-guarded; the three-banner -1
+  path). Smoke note: the vendor walk starts at xpx and
+  stops at the FIRST space (the smoke's first-draft
+  expectations were wrong, not the render).
+
+RAISED FLAG (PI attention, same family as row 18):
+roster row 11 (interp-bstring.cpp::<misc>) is classified
+rendered in the audit CSV with evidence "RpmMisc.kt", but
+the newBstring and bcatchr seats (ParseCount.kt:71/:82,
+pins cite "roster 22 - the old pin said roster 212, a
+both_seq number, C-015") are still TODO stubs and block
+the ENTIRE rpm/perlmatch runtime path (scan, parse,
+parse_pattern_element, leaning_toothpickize all call
+through them). The row-11 claim needs a claim-based
+re-verification like row 18's extract2C flag; the seats
+are runtime blockers for every rpm-family render.
+
+GATE RECORD: server whole-arm kotlinc 2.1.20 gate
+EXIT=0, 0 errors, 0 warnings (178 kt) after the smoke
+fixes. Smoke (in-package main over a scratch copy):
+mps_sqrt 16->"4", 2->"1.4142136"; numSetupArith
+1.5+2->"3.5", 6*7->"42", 10-4->"6", 1/3->"0.33333333",
+-2+3->"1"; add1 41+1->"42", add3 1.5+0.25->"1.75",
+divx 7/2->"3.5"; errmod_(3) prints "*** 2 global not
+found", errmod_(99) prints "*** 99 " (default arm);
+atTest x=@1 -> 8, no @ -> 0, unterminated quote -> -1
+with the three banners; both patrn1 twins render
+1.2"AB""CD" into bd as 1.2"AB<210>CD" (the paired-quote
+cod210 byte, vendor-verified by hand-trace) with
+xpx=10, ernbr=0. rpm end-to-end smoke SKIPPED (row-11
+blocker above).
+
+REMAINING R4T4 (9 rows): 27 _find, 45 scanblocks,
+64 interp-parse.cpp::parse_, 74+225 GtkTreeAdd (GTK
+platform edge - PI consult at that seat), 95
+interp-fcn.cpp::fcn, 104 interp-piece.cpp::<misc>,
+112 interp-native-btree.cpp::pb, 122
+interp-stem.cpp::escan. The GlobalNode order/kill/data/
+value/setValue + invoke-composition seats (owner roster
+89) are STILL TODO and remain the runtime blockers for
+the R4T3 row-19/42/106 member bodies. Row 18 extract2C
+stays RAISED. Dafny: all EXEMPT (journal rows).
+

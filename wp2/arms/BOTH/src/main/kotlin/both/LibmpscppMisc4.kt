@@ -134,16 +134,29 @@ package both
 // mstring operator call sites pass int (the long narrows at the
 // call edge; this stub carries the int form of the sites).
 // TODO-stubs (h014), CharArray carriers to match those twins.
+//
+// R4 stub-completion (2026-11-28, R4 tranche 4, roster row
+// 67): interp-arith.cpp::<misc> (the residue family): the
+// add1/add3/divx seats flip onto the shared NumSetupArith.kt
+// numSetupArith kernel (the DOC twin NumSetupMisc.kt; the
+// h014 stub-release flip). add1/add3 rebuild the vendor's
+// sprintf(bb,"%ld"/"%lf",b) operand then ride add(a,bb,c)
+// (the MpstimeMain seat). Dafny: EXEMPT (...; journal row).
 internal fun add1(a: CharArray, i: Int, rslt: CharArray) {
-    TODO("stub: owner interp-arith.cpp::add1 (residue, non-roster)")
+    numSetupArith(NS_ADD, a, i.toString().toCharArray(), rslt)
 }
 
 internal fun add3(a: CharArray, i: Double, rslt: CharArray) {
-    TODO("stub: owner interp-arith.cpp::add3 (residue, non-roster)")
+    // sprintf(bb, "%lf", b): the fixed 6-digit decimal form
+    numSetupArith(
+        NS_ADD, a,
+        String.format(java.util.Locale.US, "%.6f", i).toCharArray(),
+        rslt
+    )
 }
 
 internal fun divx(a: CharArray, b: CharArray, rslt: CharArray) {
-    TODO("stub: owner interp-arith.cpp::divx (residue, non-roster)")
+    numSetupArith(NS_DIV, a, b, rslt)
 }
 
 // ------------------------------------------------------------------------
