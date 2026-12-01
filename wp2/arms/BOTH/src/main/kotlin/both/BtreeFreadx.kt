@@ -170,15 +170,175 @@ internal fun freadx(r: Int, flag: Int): BufAt {
 // unit-275 btreeX-render stubs (h014; the KILL-arm consults)
 
 // void scanblocks(int, struct MSV *) - owner:
-// interp-native-btree.cpp::scanblocks, roster 44 (batch 4 of
-// this arm's cycle, pending). TODO-stub (h014).
+// interp-native-btree.cpp::scanblocks, roster 50 (batch 2 of
+// this arm's cycle).
+//
+// R4 stub-completion (2026-12-01, R4 tranche 4, roster row
+// 45): interp-native-btree.cpp::scanblocks (27 LOC; the DOC
+// twin Btree.kt): the freadx(i, UNMODIFIED) fetch rides the
+// unit-192 seat above; the while(1) Key walk renders as the
+// advancing cursor (Key = block + ptr1; the static Key of
+// the vendor recursion is assigned before every read, so the
+// per-frame val keeps the shape); the mark[2] = {MMARK, 0}
+// two-byte block-end test, the strcmp(Key, BigKey) > 0
+// big-key takeover (strcpy into BtreeRuntime.BigKey,
+// BigKeyBlock/BigKeyOffset/BigKeyLower, and the
+// memcpy(&BigKeyData, index(Key, 0) + 1, ADSIZE) 8-byte
+// little-endian load), the ptr1 += strlen(Key) + ADSIZE + 6
+// step, and the tail child trace (BigKeyParent /
+// BigKeyParentOffset + the recursive scanblocks(lower)) are
+// vendor-verbatim. svPtr is the vendor's unused MSV param
+// (h013; the recursion passes it through).
+// Consults (2026-12-01T00:00:00Z, nominal): BASE-log rows
+// hit-reuse: h014 (the stub-release flip; the btreeX call
+// site binds unchanged), h019 (the BtreeRuntime BigKey
+// family fields), h020 (the unsigned char* Key cursor folds
+// to the int offset); hit-adapt: h007 (the ByteArray block
+// domain), h013 (the dead is local kept as the vendor
+// comment), h016 (the pointer walk is offset arithmetic).
+// Dafny: EXEMPT (byte-image tree walk with the freadx seat;
+// journal row).
 internal fun scanblocks(i: Int, svPtr: Msv) {
-    TODO("stub: owner interp-native-btree.cpp::scanblocks (roster 50, batch 2 - the old pin said roster 44 batch 4, C-015)")
+    // static unsigned char mark[2] = {MMARK, 0};
+    // int lower, is, ptr1 = 4; (is is the vendor dead local)
+    var ptr1 = 4
+
+    // freadx(&block, i, UNMODIFIED);
+    val ba = freadx(i, UNMODIFIED)
+    val block = ba.buf
+    val base = ba.off
+
+    while (true) {
+        // Key = block + ptr1;
+        val keyOff = base + ptr1
+
+        // if (mark[0] == Key[0] && mark[1] == Key[1]) break;
+        if (block[keyOff] == MMARK.toByte() &&
+            block[keyOff + 1] == 0.toByte()
+        ) break // block end
+
+        // if (strcmp(Key, BigKey) > 0) { ... }
+        if (scanStrcmpZb(block, keyOff, BtreeRuntime.BigKey) > 0) {
+            // strcpy((char *) BigKey, (const char *) Key);
+            var k = 0
+            while (block[keyOff + k] != 0.toByte()) {
+                BtreeRuntime.BigKey[k] = block[keyOff + k]
+                k++
+            }
+            BtreeRuntime.BigKey[k] = 0
+
+            BtreeRuntime.BigKeyBlock = i
+            BtreeRuntime.BigKeyOffset = ptr1
+            // memcpy(&lower, Key - 4, 4); BigKeyLower = lower;
+            BtreeRuntime.BigKeyLower = leInt(block, keyOff - 4)
+            // memcpy(&BigKeyData, index((char *) Key, 0) + 1,
+            //        ADSIZE);
+            BtreeRuntime.BigKeyData =
+                scanLeLongZb(block, keyOff + scanCstrlenZb(block, keyOff) + 1)
+        }
+
+        ptr1 += scanCstrlenZb(block, keyOff) + ADSIZE + 6
+    }
+
+    // memcpy(&lower, block + ptr1 - 4, 4);
+    val lower = leInt(block, base + ptr1 - 4)
+    if (lower > 0) {
+        BtreeRuntime.BigKeyParent = i
+        BtreeRuntime.BigKeyParentOffset = ptr1 - 4
+        scanblocks(lower, svPtr)
+    }
 }
 
 // void pb(int, unsigned char *) - the DumpBlocks block dumper.
-// Owner: interp-native-btree.cpp::pb, roster 111 (batch 8,
-// pending). TODO-stub (h014).
+// Owner: interp-native-btree.cpp::pb, roster 106 (batch 4).
+//
+// R4 stub-completion (2026-12-01, R4 tranche 4, roster row
+// 112): interp-native-btree.cpp::pb (19 LOC; the DOC twin
+// Pb.kt): the MBLOCK-1 trailing-zero walk, the printf block
+// banner, the per-record memcpy(&x, block, 4) little-endian
+// load with the advancing cursor, the MMARK block-end break
+// with its MBLOCK END MMARK] banner, the " %s]" C-string
+// print, and the cursor += strlen + ADSIZE + 2 step are
+// vendor-verbatim (printf rides the System.out seat, the
+// h001 fold). The commented-out memcpy(&z, ...) / "%x"
+// diagnostic stays a comment (vendor). The param rebind is
+// a local cursor (the caller's buffer is only read).
+// Consults (2026-12-01T00:00:00Z, nominal): BASE-log rows
+// hit-reuse: h014 (the stub-release flip), h001 (the printf
+// System.out fold), h012 (the 4-byte little-endian load);
+// hit-adapt: h013 (the OFF_T z dead local kept as comment),
+// h017 (pb/bn/block/ss/s keep vendor names).
+// Dafny: EXEMPT (print-only diagnostic walk; journal row).
 internal fun pb(bn: Int, block: ByteArray) {
-    TODO("stub: owner interp-native-btree.cpp::pb (roster 106, batch 4 - the old pin said roster 111 batch 8, C-015)")
+    var ss = MBLOCK - 1
+    while (block[ss] == 0.toByte() && ss > 0) ss--
+
+    System.out.print("\n=== block=" + bn + " size=" + ss + " =====>\n")
+
+    var off = 0
+    var s = 0
+    while (s <= ss) {
+        // memcpy(&x, block, 4); block = block + 4;
+        val x = leInt(block, off)
+        off += 4
+        System.out.print(" [" + x)
+
+        if (block[off] == MMARK.toByte()) {
+            System.out.print(" MBLOCK END MMARK] ")
+            break
+        }
+
+        // printf(" %s]", block);
+        System.out.print(" " + scanCstrZb(block, off) + "]")
+        // memcpy(&z, block + strlen((const char *) block)
+        //        + 1, ADSIZE); printf(" %x]", z); - vendor
+        // commented-out diagnostic, kept as comment
+        off += scanCstrlenZb(block, off) + ADSIZE + 2
+        s++
+    }
+
+    System.out.print(
+        "\n===========================================================\n"
+    )
+}
+
+// strcmp over two ByteArray C-strings at their offsets (the
+// private fold of this render; unsigned byte compare)
+private fun scanStrcmpZb(a: ByteArray, aoff: Int, b: ByteArray): Int {
+    var p = aoff
+    var q = 0
+    while (true) {
+        val x = a[p].toLong() and 0xff
+        val y = b[q].toLong() and 0xff
+        if (x != y) return (x - y).toInt()
+        if (x == 0L) return 0
+        p++
+        q++
+    }
+}
+
+// C strlen over the ByteArray block image at the offset
+private fun scanCstrlenZb(buf: ByteArray, offc: Int): Int {
+    var k = offc
+    while (k < buf.size && buf[k] != 0.toByte()) k++
+    return k - offc
+}
+
+// the C-string read at the offset (the printf %s seat)
+private fun scanCstrZb(buf: ByteArray, offc: Int): String {
+    val b = StringBuilder()
+    var k = offc
+    while (k < buf.size && buf[k] != 0.toByte()) {
+        b.append((buf[k].toLong() and 0xff).toInt().toChar())
+        k++
+    }
+    return b.toString()
+}
+
+// the OFF_T (8-byte little-endian) load - the
+// memcpy(&BigKeyData, ..., ADSIZE) fold
+private fun scanLeLongZb(buf: ByteArray, offc: Int): Long {
+    var v = 0L
+    for (k in 7 downTo 0) v = (v shl 8) or (buf[offc + k].toLong() and 0xff)
+    return v
 }

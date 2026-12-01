@@ -272,11 +272,66 @@ internal fun wstem(buf: CharArray, len: Int): Int {
 }
 
 // int escan(char *, int, struct endings *) - interp-stem.cpp:472.
-// Owner: interp-stem.cpp::escan, roster 122, batch 4. TODO-stub
-// (h014, raised at the B10 unit-294 close); the wstem
+// Owner: interp-stem.cpp::escan, roster 122, batch 4; the wstem
 // dispatcher routes the ten endings families here.
+//
+// R4 stub-completion (2026-12-01, R4 tranche 4, roster row
+// 122): interp-stem.cpp::escan (15 LOC; the DOC twin
+// Escan.kt): the while (endings[i].ending[0]) walk rides the
+// StemEnds carrier list with the empty-ending sentinel rows
+// (the h021 seat in InterpStemMisc.kt); the
+// wl - offset > 3 guard, the strcmp(&word[wl - offset],
+// ending) == 0 suffix test, the strmove replace into the
+// word buffer with the NUL, the wl += replen - offset
+// re-length, the next break, and the i = 0 re-scan restart
+// are all vendor-verbatim. The strcmp fold compares the
+// suffix byte-for-byte including the terminating NUL (the
+// C exact-equals shape; a shorter/longer ending mismatches
+// at the NUL, not by substring).
+// Consults (2026-12-01T00:00:00Z, nominal): BASE-log rows
+// hit-reuse: h014 (the stub-release flip), h021 (the
+// struct ends carrier), h007 (the char[] word seat kept at
+// the Stem boundary), h017 (the vendor names kept); hit-
+// adapt: h013 (the dead ep/sv seats stay in the wstem
+// wrapper, not here).
+// Dafny: EXEMPT (byte-domain suffix rewrite loop; journal
+// row).
 internal fun escan(word: CharArray, wl: Int, endings: List<StemEnds>): Int {
-    TODO("stub: owner interp-stem.cpp::escan (roster 122, batch 4)")
+    var w = wl
+    var i = 0
+
+    // while (endings[i].ending[0])
+    while (endings[i].ending.isNotEmpty()) {
+        val e = endings[i]
+
+        // wl - endings[i].offset > 3 && strcmp(&word[wl -
+        // endings[i].offset], endings[i].ending) == 0
+        if (w - e.offset > 3 && escanStrEqZb(word, w - e.offset, e.ending)) {
+            // strmove(&word[wl - offset], replace);
+            for (k in e.replace.indices) word[w - e.offset + k] = e.replace[k]
+            word[w - e.offset + e.replace.length] = '\u0000'
+            w += e.replen - e.offset
+
+            // if (endings[i].next) break;
+            if (e.next != 0) break
+            i = 0
+        } else {
+            i++
+        }
+    }
+    return w
+}
+
+// strcmp == 0 fold over the CharArray suffix at off (the C
+// exact-equals shape; the trailing NUL is part of the
+// comparison)
+private fun escanStrEqZb(word: CharArray, off: Int, s: String): Boolean {
+    var k = 0
+    while (k < s.length) {
+        if (word[off + k] != s[k]) return false
+        k++
+    }
+    return word[off + k] == '\u0000'
 }
 
 // int pm(const unsigned char *, const unsigned char *, struct MSV *)
@@ -695,11 +750,61 @@ internal fun mdh_spin_button_set_value(s: String, v: Double) {
 
 // void _find(unsigned char * out, unsigned char * in,
 // unsigned char * key, unsigned char * begin) - owner:
-// interp-sym.cpp::_find, roster 6 (batch 1, pending; the word find
-// service behind unit 156). TODO-stub (h014).
+// interp-sym.cpp::_find, roster 6 (batch 1; the word find
+// service behind unit 156).
+//
+// R4 stub-completion (2026-12-01, R4 tranche 4, roster row
+// 27): interp-sym.cpp::_find (15 LOC; the DOC twin
+// FindSym.kt): atoi(begin) clamps negative to 0; the nonempty
+// key rides the unit-260 xindex engine seat then adds
+// strlen(key) (the u0024Find offset convention); the
+// i > strlen(in) + 1 guard zeroes; sprintf("%d") folds to
+// the digit string copied into out with a NUL (the
+// unit-281 _length precedent in InterpSymLength.kt).
+// Consults (2026-12-01T00:00:00Z, nominal): BASE-log rows
+// hit-reuse: h014 (the stub-release flip), h007 (the
+// C-buffer seats), h017 (the vendor names kept); hit-adapt:
+// h009 (the %d fold), h010 (the (short) i call-edge cast
+// rides the xindex Int seat, the unit-281 precedent).
+// Dafny: EXEMPT (byte-domain scan with the xindex engine
+// seat; journal row).
 internal fun _find(out: CharArray, in_: CharArray, key: CharArray,
                    begin: CharArray) {
-    TODO("stub: owner interp-sym.cpp::_find (roster 6, batch 1)")
+    // int i = atoi((char *) begin);
+    var i = atoiC(begin)
+    if (i < 0) i = 0
+
+    // if (key[0] != 0) { if ((i = xindex(in, key, (short) i))
+    //                       > 0) i += strlen(key); }
+    if (key[0] != 0.toChar()) {
+        i = xindex(in_, key, i)
+        if (i > 0) i += cStringOf(key).length
+    }
+
+    // if (i > strlen(in) + 1) i = 0;
+    if (i > cStringOf(in_).length + 1) i = 0
+
+    // sprintf((char *) out, "%d", i);
+    val s = i.toString()
+    for (n in s.indices) out[n] = s[n]
+    out[s.length] = 0.toChar()
+}
+
+// atoi over the CharArray C-string seat (libc atoi; not a
+// corpus unit - the private fold of this render)
+private fun atoiC(s: CharArray): Int {
+    var k = 0
+    var neg = false
+    if (k < s.size && (s[k] == '+' || s[k] == '-')) {
+        neg = s[k] == '-'
+        k++
+    }
+    var v = 0
+    while (k < s.size && s[k] in '0'..'9') {
+        v = v * 10 + (s[k] - '0')
+        k++
+    }
+    return if (neg) -v else v
 }
 
 // -------------------------------------------------------------------------
