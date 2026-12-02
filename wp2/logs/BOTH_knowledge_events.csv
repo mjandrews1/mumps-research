@@ -1201,3 +1201,17 @@ reuse,h014,"interp-piece.cpp::<misc>",2026-12-01T03:25:30+0000
 hit,h014,"interp-piece.cpp::<misc>",2026-12-01T03:26:00+0000
 reuse,h017,"interp-piece.cpp::<misc>",2026-12-01T03:26:30+0000
 hit,h017,"interp-piece.cpp::<misc>",2026-12-01T03:27:00+0000
+reuse,h001,"interp-parse.cpp::parse_",2026-12-02T02:00:00+0000
+hit,h001,"interp-parse.cpp::parse_",2026-12-02T02:00:30+0000
+reuse,h006,"interp-parse.cpp::parse_",2026-12-02T02:01:00+0000
+hit,h006,"interp-parse.cpp::parse_",2026-12-02T02:01:30+0000
+reuse,h007,"interp-parse.cpp::parse_",2026-12-02T02:02:00+0000
+hit,h007,"interp-parse.cpp::parse_",2026-12-02T02:02:30+0000
+reuse,h008,"interp-parse.cpp::parse_",2026-12-02T02:03:00+0000
+hit,h008,"interp-parse.cpp::parse_",2026-12-02T02:03:30+0000
+reuse,h011,"interp-parse.cpp::parse_",2026-12-02T02:04:00+0000
+hit,h011,"interp-parse.cpp::parse_",2026-12-02T02:04:30+0000
+reuse,h015,"interp-parse.cpp::parse_",2026-12-02T02:05:00+0000
+hit,h015,"interp-parse.cpp::parse_",2026-12-02T02:05:30+0000
+reuse,h017,"interp-parse.cpp::parse_",2026-12-02T02:06:00+0000
+hit,h017,"interp-parse.cpp::parse_",2026-12-02T02:06:30+0000

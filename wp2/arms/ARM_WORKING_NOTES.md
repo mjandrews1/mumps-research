@@ -13213,3 +13213,67 @@ ScanParse/Interpret/AllocSV environment plus the
 platform edge - PI consult at that seat); the GlobalNode
 seats. Dafny: all EXEMPT (journal rows).
 
+
+## R4 tranche 4, part B2 (2026-12-02): row 64 - interp-parse.cpp::parse_ rendered (48/51)
+
+Roster row 64, interp-parse.cpp::parse_ (584 LOC, the DOC twin
+compiler-parse.c::parse_): rendered to BOTH as the new
+ParseInterp.kt (42,240 bytes) with the BothStubs.kt stub face
+released to a RENDERED note (the roster-93 pin; the old pin said
+roster 303, a both_seq number, C-015). The whole-arm gate is
+green (kotlinc EXIT=0, 0 errors/warnings, 179 kt) and the smoke
+harness passes 14/14 checks (FAILS=0: arithmetic add/mult/intdiv/
+expon, concat, parenthesized grouping, equals, follows, unary
+minus, numeric leading-zero strip, label match, label miss 17,
+empty-expression 16).
+
+Carrier folds of record:
+- bp = and bd[1] and v1dp = and v1d[1] rendered as offset-1
+  helper calls (piPut/piCstr/piMat/piStrlen at offset 1) on the
+  Msv arrays; the two v1dp write paths (ZZ >127 fold, the
+  u0024data child append) mutate sv.v1d[1..] directly and are
+  re-read in place - no stale-alias path exists.
+- The u0024data child arm renders the SQLITE variant (append
+  1,1,0 then Mglobal(NEXT, v1dp, bd, sv)); the non-SQLITE 2,1,0
+  child probe is a comment fold (reference build is SQLITE).
+- divi: no arm seat - routed to numSetupArith(NS_INTDIV, ...)
+  (owner interp-arith.cpp::divi; the NumSetupArith seat is the
+  row-67 render); numcomp: private piNumcmp fold (owner
+  interp-arith.cpp::numcomp, Interpret.kt numcompZb precedent).
+- patrn1 is called with a short copy of xpx; the vendor never
+  writes xpx back from the copy (interp-parse.cpp:539-551) - the
+  absent caller-side advance is kept (quirk row).
+- CONTAINS: the vendor pd1[adx]==0 and bp==0 second conjunct is
+  dead (bp is a pointer); quantized to bp[0]==0 with a journal
+  note. The u0024G symflg arm keeps its dead SymNext else and
+  'N' test verbatim (outer gate admits only G/g).
+- The ',' join, ')' close, ':' colon in-place pd1 left-shifts,
+  the QUOTE opcode-then-code double lookup with the ']] patch,
+  the '**' and ']]' two-char folds, the literal "" doubling, the
+  @x@( name walk with the xd left-shift, and the INDIRECT xd[1..]
+  rebuild with the kflg spx<=1 early return are kept verbatim.
+
+RAISED FLAG (PI attention): the vendor token tables carry
+ncode[47]('/')=10 with operand[47]=1, so a raw '/' diverts to
+scan_operand and is swallowed by the numeric-continuation loop
+(10/4 parses as the single operand "10/4", return 0) - the
+DIVIDE opcode case is unreachable through nchar. Similarly
+ncode[46]('.')=99 makes a mid-number '.' non-numeric (3.5 parses
+as "3" then errors 12 at the opcode insert). The identical
+tables sit in compiler-parse.c (the DOC twin parse), so this is
+the historical vendor table set, rendered verbatim; flagged for
+PI review (possible upstream table bug; C-020 erratum candidate;
+NOT corrected here per the verbatim rule). The smoke harness
+asserts the quirk behavior as rendered (div-slash-quirk check).
+
+Consults: h001, h006, h007, h008, h011, h015, h017 (14 events
+appended to BOTH_knowledge_events.csv, nominal timestamps
+2026-12-02T02:00:00 through 02:06:30+0000). Dafny: EXEMPT (the
+five-arm translation design renders the reference C verbatim
+into Kotlin; no Dafny twin for this unit; journal row).
+
+R4 progress: 48 of 51. Remaining R4 rows: 95 interp-fcn.cpp::fcn,
+74+225 GtkTreeAdd (GTK platform edge, PI consult at that seat).
+Row 18 extract2C stays RAISED; row 11 newBstring/bcatchr still
+blocks the rpm/perlmatch runtime path.
+

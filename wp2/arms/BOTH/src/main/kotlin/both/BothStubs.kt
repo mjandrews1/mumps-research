@@ -224,13 +224,11 @@ internal const val SYNMAX = 20000 // libmpscpp.h:385
 // now lives in AllocSv.kt (unit 218; the roster-285 pin above was
 // the complexity-rank mislabel family, corrected at the owner).
 
-// int parse_(struct MSV *) - owner: interp-parse.cpp::parse_, roster
-// 303, batch 3. TODO-stub (h014); the Qlength parse seat (vendor
-// name parse_ kept; h015 note: trailing-underscore identifiers do
-// not collide with Kotlin keywords, no rename needed).
-internal fun parse_(sv: Msv): Int {
-    TODO("stub: owner interp-parse.cpp::parse_ (roster 93, batch 3 - the old pin said roster 303, a both_seq number, C-015)")
-}
+// int parse_(struct MSV *) - RENDERED (batch-6 big-three tail,
+// R4 tranche 4 roster row 64): the live seat now lives in
+// ParseInterp.kt (this stub face removed from this file; the
+// roster-93 pin above was the h014 TODO shape, the old pin said
+// roster 303, a both_seq number, C-015).
 
 // int wstem(char *, int) - owner: interp-stem.cpp::wstem, roster
 // 294, batch 10 - RELEASED at the BOTH B10 close (the h014
