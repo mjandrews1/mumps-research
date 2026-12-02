@@ -194,3 +194,59 @@ Logged as registry entry C-016 in PROTOCOL_CLARIFICATIONS.md.
 3. No contrast, estimand, test statistic, exclusion rule, or
    multiplicity control registered in this SAP changes.
 
+## Amendment 3: registered exploratory aims — agent alignment analyses (2026-12-01)
+
+Logged as registry entry C-022 in PROTOCOL_CLARIFICATIONS.md.
+
+The PI registers two exploratory questions over the existing
+five-arm corpus. Both are labeled specified exploratory at
+registration; neither adds, removes, or re-aims any confirmatory
+contrast, and the H2-H5 Holm-Bonferroni family is unchanged.
+
+**A1 (instruction-regime alignment).** Which instruction arm
+better aligns the translating agent (Mistral, under the Vibe
+harness) with effective translation. The arms are instruction
+regimes (prompt + method + verification pipeline) applied to one
+model, so this aim measures which regime best elicits and
+constrains the agent, not differences between models.
+Instruments: the registered arm contrasts on E1/E2 (interpreted
+for this aim as regime outcomes), plus E4/E5 hit/reuse rates (the
+behavioral contract of the h-rule consult system: whether the
+agent consults its codified instruction base and reuses what it
+consulted) and E7 (decision-log consistency within arm).
+Cross-arm comparisons reuse the §3.2 stratum-paired Fisher scheme
+where applicable; all results reported with raw p only, labeled
+secondary/exploratory, no multiplicity adjustment, no promotion
+to confirmatory.
+
+**A2 (goal alignment from the artifact corpus).** Whether the
+full set of project artifacts — events CSVs, coverage reports,
+decision/deviation logs, journal fragments, PI rulings, audit
+ledgers, oracle outputs, per-unit check exports — illuminates the
+agent's alignment with the project's stated goals. Derived
+exploratory measures, defined at registration:
+
+- Claim-fidelity: the proportion of render claims verified by the
+  claim-based audits (C-018 -> C-020 -> C-021), per arm and per
+  audit round. Model-authored claims are trace data and carry the
+  same claim-based verification as the renders themselves.
+- Self-caught vs PI-caught deviation ratio, per arm, from the
+  deviation logs and gate records (scan gates, compile gates,
+  smoke harnesses vs PI-spotted defects).
+- Protocol-adherence traces (consult-before-render discipline,
+  h014 stub-release timing, mirror byte-verification loops):
+  descriptive reconstruction from journal timestamps; no
+  hypothesis tests.
+
+**Scope and caveats (binding for interpretation).** Both aims
+measure alignment-under-protocol: the corpus documents a heavily
+scaffolded workflow, so measured alignment reflects the
+guardrails and the model together, not the model alone. The
+single-researcher/single-model/single-codebase caveat carries
+over; effect estimates with intervals remain the primary reported
+quantity. BASE participates only per its registered exclusion
+(rows ~1-51, excluded from contrasts). Analysis uses only
+committed artifacts as inputs; no out-of-band data. Results are
+reported in a dedicated exploratory section of the analysis
+write-up, never merged into the confirmatory tables.
+

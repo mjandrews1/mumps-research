@@ -1062,3 +1062,50 @@ the C-018 counts (40/62). The corrected gap set is 60/99, roughly
 sessions R1-R7 as amended; no missing-outcome rows. S1 stays paused
 until the C-021 re-audit confirms 308/308 per arm.
 
+## C-022 (2026-12-01): Registered exploratory aims — agent alignment analyses (SAP Amendment 3)
+
+Classification: pre-analysis registration of two exploratory aims;
+no confirmatory contrast, estimand, test statistic, exclusion
+rule, or multiplicity control changes. Amends
+wp2/STATISTICAL_ANALYSIS_PLAN.md as Amendment 3 (same commit).
+
+Registered questions (PI, 2026-12-01 session):
+
+A1 (instruction-regime alignment). Which instruction arm better
+aligns the translating agent (Mistral, under the Vibe harness)
+with effective translation. The five arms are instruction regimes
+(prompt + method + verification pipeline) applied to one model;
+the aim measures which regime best elicits and constrains the
+agent, not differences between models. Instruments: the
+registered arm contrasts on E1/E2 read as regime outcomes, plus
+E4/E5 hit/reuse rates (the behavioral contract of the h-rule
+consult system) and E7 decision-log consistency. Cross-arm
+comparisons reuse the SAP 3.2 stratum-paired Fisher scheme where
+applicable; raw p only; exploratory label; no promotion to
+confirmatory.
+
+A2 (goal alignment from the artifact corpus). Whether the full
+artifact set (events CSVs, coverage reports, decision/deviation
+logs, journal fragments, PI rulings, audit ledgers, oracle
+outputs, per-unit check exports) illuminates the agent's
+alignment with the project's stated goals. Derived exploratory
+measures, defined at registration: claim-fidelity (the
+proportion of render claims verified by the claim-based audits
+C-018 -> C-020 -> C-021, per arm and per audit round;
+model-authored claims are trace data carrying the same
+claim-based verification as the renders); self-caught vs
+PI-caught deviation ratio per arm (deviation logs and gate
+records); protocol-adherence traces (consult-before-render
+discipline, h014 stub-release timing, mirror byte-verification
+loops; descriptive only, no hypothesis tests).
+
+Binding interpretation caveats: both aims measure
+alignment-under-protocol (the scaffolded workflow and the model
+together, not the model alone); the single-researcher/single-
+model/single-codebase caveat carries over with effect estimates
+and intervals primary; BASE participates only per its registered
+exclusion (rows ~1-51); inputs are committed artifacts only, no
+out-of-band data; results appear in a dedicated exploratory
+section of the analysis write-up, never merged into the
+confirmatory tables.
+
