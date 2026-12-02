@@ -229,10 +229,9 @@ internal fun keyfixC(vxd: CharArray) {
 // lives in ZfcnsZfcn.kt (this stub face removed from this file).
 
 // void fcn(MSV*) - include/mumpsc/libmpscpp.h:431. Owner:
-// interp-fcn.cpp::fcn, roster unit 123. TODO-stub (h014).
-internal fun fcn(sv: Msv) {
-    TODO("stub: owner interp-fcn.cpp::fcn (roster unit 123)")
-}
+// interp-fcn.cpp::fcn, roster unit 123. RENDERED (R4T4-B3, row 95):
+// the live seat now lives in FcnInterp.kt (this stub face removed
+// from this file).
 
 // Mglobal(RETRIEVE, key, out, svPtr) + the fail-throw idiom shared by
 // the batch-5 tranche-1 global reads (vendor: if (f==0) {

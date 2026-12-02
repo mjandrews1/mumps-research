@@ -13277,3 +13277,100 @@ R4 progress: 48 of 51. Remaining R4 rows: 95 interp-fcn.cpp::fcn,
 Row 18 extract2C stays RAISED; row 11 newBstring/bcatchr still
 blocks the rpm/perlmatch runtime path.
 
+
+## R4 tranche 4, part B3 (2026-12-02): row 95 - interp-fcn.cpp::fcn rendered (49/51)
+
+Roster row 95, interp-fcn.cpp::fcn (775 LOC, the DOC twin
+interp-fcn.cpp): rendered to BOTH as the new FcnInterp.kt
+(54,387 bytes) with the BothCRuntime.kt fcn stub face (roster
+unit 123) released to a RENDERED note. Three NEW TODO stub faces
+pinned in BothStubs.kt (h014): LocalName (owner
+interp-sysfunc.cpp::LocalName), GlobalName (owner
+interp-sysfunc.cpp::GlobalName), GlobalQuery (owner
+interp-sym.cpp::GlobalQuery). The whole-arm gate is green
+(kotlinc EXIT=0, 179 kt) and the smoke harness passes 16/16
+checks (FAILS=0: u0024char single/multi, u0024ascii 1-arg and
+2-arg, u0024len, u0024reverse, u0024extract 1-arg and 3-arg,
+u0024find, u0024piece 3-arg RHS, u0024justify 2-arg lpad,
+u0024select over the 209 colon code, u0024translate 2-arg and
+3-arg, u0024x, u0024random j<2). Note: the smoke u0024find
+expectation was corrected mid-run: u0024FIND(abcabc,bc,2)=4 is
+the vendor/standard result (xindex 1-based position + key
+length), not 6; the render was right, the first test guess was
+wrong.
+
+Carrier folds of record:
+- The file-private ff* C-buffer helpers (ffCstr/ffPut/ffMat/
+  ffStrlen/ffMove) mirror the ParseInterp.kt pi* helpers:
+  file-private in Kotlin, the duplication kept rather than
+  touching the pushed ParseInterp.kt file.
+- strfmon: the u0024fnumber arm builds the exact vendor format
+  string ("%!" ["^" if !comma] ["(" if p] [".dp"] "i") and the
+  fold parses that string; the '*' form passes the user format
+  after the '*' verbatim. The fold emits ',' grouping exactly
+  when '^' is absent (the u0024fnumber ',' flag semantics); a
+  true C-locale strfmon would suppress separators - the
+  locale-dependent divergence is journaled, not silent.
+- mps_justify: no arm seat - the non-MULTI_PRECISION arm is
+  folded as ffMpsJustifyZb (String.format "%<l>.<k>f" over the
+  atof prefix parse; owner interp-arith.cpp::mps_justify).
+- getpid/rand/time/getcwd: OS surfaces folded to JVM seats
+  (ProcessHandle pid, kotlin.random, currentTimeMillis/1000,
+  user.dir). The libc rand() sequence is not reproducible on the
+  JVM - the u0024random fold matches the range semantics, not
+  the sequence (journal row). The MULTI_PRECISION gmp arm is
+  excluded per the reference build (comment fold only).
+- free(svPtr1) -> GC (the Qsub precedent); the vendor tcmd[128]
+  overflow UB is quantized away by the unbounded Kotlin String.
+- Index-0 seat folds: vendor calls that alias and bd[1] or
+  and v1d[1] into C-buffer seats are materialized at offset 1
+  and copied back - lpad (u0024justify 2-arg), GlobalOrder
+  (u0024order: fresh out copied back to bd at 1; the first
+  render passed a discarded ffMat copy - caught and fixed at
+  gate), Qsub (u0024query <lcl>: the seat mutates v1d with the
+  x01 append, so the materialized buffer is copied back before
+  the x01 walk), GlobalQuery (u0024query <gbl>: in/out alias
+  quantized to materialized in + fresh out), and the
+  LocalName/BuildLocal/BuildGlobal out buffers.
+- The local-u0024u0024FUNCTION arm leaves xd[end] NUL'd (the
+  restore sits only in the caret branch) - kept verbatim.
+- u0024extract LHS first-char skip (strcat and ctmp[1] both
+  arms), the u0024name silent fall-through on neither <lcl> nor
+  <gbl>, the u0024ztable commented SQLITE block (ex2 only), the
+  u0024ztabsize ACTIVE arm (sql(OPEN=CodedOpen 206, same value
+  as the private OPEN_SQL; TabSize 1..22), the u0024z
+  unrecognized exit(EXIT_FAILURE) NOT sigint, and the u0024char
+  (day and 0xFF) uchar narrowing are kept verbatim.
+- Pattern codes 21-29: the vendor literally builds x[0]='_'
+  (interp-fcn.cpp:1012) - the '_' is NOT a u0024-substitute; the
+  sym_ lookup name is "_" + digit + S, kept verbatim.
+- The vendor dead qsuberr label (2nd-argument variant, no goto
+  reaches it after the sigint exits) is omitted; the reachable
+  error exits are Nothing-returning (print + sigint(100) +
+  unreachable throw, the sigint seat never returns).
+- The opcode==99 pre-test makes the when default arm dead
+  (h013); kept for the verbatim shape.
+- The u0024fnumber dp-from-'.' computation (strlen(&v1d[1]) -
+  '.'-index), the rstr[0] '+'/' ' patch, and the trailing-sign
+  append are kept verbatim.
+
+RAISED FLAG (PI attention, carried from R4T4-A): row 11
+newBstring/bcatchr TODO stubs still block the rpm/perlmatch
+runtime path; row 18 extract2C stays RAISED. Nothing new raised
+by this row: the u0024query/u0024name/u0024next arms route
+through the three new TODO stubs exactly as pinned (they will
+fail-at-call until those seats are rendered; TODO-throws are
+the standing h014 convention).
+
+Consults: h007, h008, h013, h014 (x2: the release-note
+convention and the three new stub pins), h015, h017 (14 events
+appended to BOTH_knowledge_events.csv, nominal timestamps
+2026-12-02T03:00:00 through 03:06:30+0000). Dafny: EXEMPT (the
+five-arm translation design renders the reference C verbatim
+into Kotlin; no Dafny twin for this unit; journal row).
+
+R4 progress: 49 of 51. Remaining R4 rows: 74+225 GtkTreeAdd
+(GTK platform edge, PI consult at that seat). Row 18 extract2C
+stays RAISED; row 11 newBstring/bcatchr still blocks the
+rpm/perlmatch runtime path.
+

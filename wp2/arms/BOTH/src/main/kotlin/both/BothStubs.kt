@@ -873,3 +873,21 @@ internal fun sttyRaw() {
 internal fun sttyRawOff() {
     TODO("stub: POSIX stty -raw platform edge (unit 170 fold)")
 }
+
+// void LocalName(char *tmp0, char *tmp1, char *tmp2, MSV *sv) -
+// interp-sysfunc.cpp::LocalName. TODO-stub (h014).
+internal fun LocalName(tmp0: CharArray, tmp1: CharArray, tmp2: CharArray?, sv: Msv) {
+    TODO("stub: owner interp-sysfunc.cpp::LocalName")
+}
+
+// void GlobalName(char *tmp1, int tok, MSV *svPtr) -
+// interp-sysfunc.cpp::GlobalName. TODO-stub (h014).
+internal fun GlobalName(tmp1: CharArray, tok: Int, svPtr: Msv) {
+    TODO("stub: owner interp-sysfunc.cpp::GlobalName")
+}
+
+// int GlobalQuery(char *tmp0, char *tmp1, int tok, MSV *svPtrX) -
+// interp-sym.cpp::GlobalQuery. TODO-stub (h014).
+internal fun GlobalQuery(tmp0: CharArray, tmp1: CharArray, tok: Int, svPtrX: Msv) {
+    TODO("stub: owner interp-sym.cpp::GlobalQuery")
+}
