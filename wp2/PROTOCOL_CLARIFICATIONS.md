@@ -1109,3 +1109,35 @@ out-of-band data; results appear in a dedicated exploratory
 section of the analysis write-up, never merged into the
 confirmatory tables.
 
+
+## C-023 (2026-12-05): Project freeze — Study 1 closed as a frozen corpus; remaining phases not executed
+
+Classification: pre-analysis registration of a scope decision;
+no confirmatory contrast, estimand, test statistic, exclusion
+rule, or multiplicity control changes. Companion document:
+wp2/PROJECT_FREEZE_MEMO.md (same commit).
+
+Registered decision (PI, 2026-12-05): Study 1 is FROZEN at its
+current state. Phases 2-5 of the outstanding-work order (BOTH
+no-render rounds R5-R7, 47 units; raised-row rework; DAF closure,
+55 units; C-021 claim-based re-audit; S1 check pass; S2-S4) are
+not executed. The corpus is preserved versioned at master
+d3575a8 plus the freeze commit, and mined per the memo's mining
+plan (methods/process contribution; negative and partial
+results; pilot evidence for the RSM/GT.M replications; C-022
+exploratory aims A1/A2 on the now-fixed frozen input set;
+archived labeled artifact).
+
+Supersession: the 2026-12-04 PI consult ruling "render row 74,
+RAISE row 225" is superseded; rows 74 AND 225 (GtkTreeAdd,
+interp-zfcns.cpp / interp-bifs.cpp) are both RAISED at freeze.
+
+Binding caveats (carry over unchanged): incomplete DAF/BOTH
+cells stay excluded from confirmatory contrasts and counted in
+the N excluded line (SAP Amendment 2 point 2); BASE per its
+registered exclusion (rows ~1-51); committed artifacts only;
+exploratory results never merged into confirmatory tables;
+claim-fidelity measures bounded by C-020 (C-021 not run).
+Unfreezing requires a new dated PI ruling registered in this
+file. The frozen corpus is never edited in place after the
+freeze commit.
